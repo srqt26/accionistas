@@ -17,13 +17,14 @@
     .text-brand-red { color: #D91E26; }
     @media print { .no-print { display: none !important; } }
   </style>
+<style>@media print{.no-print,#investor-dashboard>*:not(:last-child){display:none!important}#investor-dashboard>:last-child{border:2px solid #0A1445!important;box-shadow:none!important;margin:0!important}}</style>
 </head>
 <body class="text-slate-800">
 
   <header class="brand-navy text-white px-4 py-3 shadow-md sticky top-0 z-50 no-print">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img src="./logo-prestaditos.svg" alt="PRESTADITO$" class="w-11 h-11 rounded-lg bg-white p-0.5 object-contain shadow" />
+        <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20260%20220%22%3E%3Crect%20width%3D%22260%22%20height%3D%22220%22%20rx%3D%2218%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2236%22%20r%3D%2218%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M52%2072%20Q96%2086%20146%2038%20Q122%20108%20112%20162%20Q86%20112%2052%2072%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%2295%22%20y%3D%22106%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2230%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-12%2095%20106)%22%3E%24%3C%2Ftext%3E%3Ccircle%20cx%3D%22182%22%20cy%3D%2268%22%20r%3D%2216%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M138%2066%20Q168%20106%20208%20112%20Q162%20128%20122%20172%20Q128%20118%20138%2066%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%22155%22%20y%3D%22128%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2227%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(14%20155%20128)%22%3E%24%3C%2Ftext%3E%3Ctext%20x%3D%22130%22%20y%3D%22202%22%20font-family%3D%22Arial%20Black%2CImpact%2Csans-serif%22%20font-weight%3D%22900%22%20font-style%3D%22italic%22%20font-size%3D%2226%22%20letter-spacing%3D%221%22%20fill%3D%22%23111111%22%20text-anchor%3D%22middle%22%3EPRESTADITO%24%3C%2Ftext%3E%3C%2Fsvg%3E" alt="PRESTADITO$" class="w-11 h-11 rounded-lg bg-white p-0.5 object-contain shadow" />
         <div>
           <div class="font-extrabold tracking-tight text-base leading-tight">PRESTADITO<span class="text-red-400">$</span> <span id="db-status" class="ml-1 px-2 py-0.5 text-[10px] rounded-full bg-amber-500/20 text-amber-200 font-semibold">Conectando...</span></div>
           <div class="text-[11px] text-slate-300">Prestaditos El Salvador, S.A. de C.V. • El Préstamo a tu Crecimiento</div>
@@ -40,7 +41,7 @@
   <div id="admin-auth-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
       <div class="text-center mb-4">
-        <img src="./logo-prestaditos.svg" alt="PRESTADITO$" class="w-16 h-16 rounded-xl bg-white p-1 object-contain mx-auto mb-2 border border-slate-200 shadow-sm" />
+        <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20260%20220%22%3E%3Crect%20width%3D%22260%22%20height%3D%22220%22%20rx%3D%2218%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2236%22%20r%3D%2218%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M52%2072%20Q96%2086%20146%2038%20Q122%20108%20112%20162%20Q86%20112%2052%2072%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%2295%22%20y%3D%22106%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2230%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-12%2095%20106)%22%3E%24%3C%2Ftext%3E%3Ccircle%20cx%3D%22182%22%20cy%3D%2268%22%20r%3D%2216%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M138%2066%20Q168%20106%20208%20112%20Q162%20128%20122%20172%20Q128%20118%20138%2066%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%22155%22%20y%3D%22128%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2227%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(14%20155%20128)%22%3E%24%3C%2Ftext%3E%3Ctext%20x%3D%22130%22%20y%3D%22202%22%20font-family%3D%22Arial%20Black%2CImpact%2Csans-serif%22%20font-weight%3D%22900%22%20font-style%3D%22italic%22%20font-size%3D%2226%22%20letter-spacing%3D%221%22%20fill%3D%22%23111111%22%20text-anchor%3D%22middle%22%3EPRESTADITO%24%3C%2Ftext%3E%3C%2Fsvg%3E" alt="PRESTADITO$" class="w-16 h-16 rounded-xl bg-white p-1 object-contain mx-auto mb-2 border border-slate-200 shadow-sm" />
         <h3 class="text-lg font-extrabold text-brand-navy">Acceso Administrativo</h3>
         <p class="text-xs text-slate-500">Ingresa el PIN de Administración de Ronda 1</p>
       </div>
@@ -156,7 +157,7 @@
       <div class="bg-white p-6 sm:p-8 rounded-2xl border-2 border-slate-900 shadow-sm">
         <div class="flex justify-between items-start border-b border-slate-200 pb-4 mb-4">
           <div>
-            <div class="flex items-center gap-2.5"><img src="./logo-prestaditos.svg" alt="PRESTADITO$" class="w-12 h-12 object-contain" /><div class="font-extrabold text-lg text-brand-navy">PRESTADITO<span class="text-brand-red">$</span></div></div>
+            <div class="flex items-center gap-2.5"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20260%20220%22%3E%3Crect%20width%3D%22260%22%20height%3D%22220%22%20rx%3D%2218%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2236%22%20r%3D%2218%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M52%2072%20Q96%2086%20146%2038%20Q122%20108%20112%20162%20Q86%20112%2052%2072%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%2295%22%20y%3D%22106%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2230%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-12%2095%20106)%22%3E%24%3C%2Ftext%3E%3Ccircle%20cx%3D%22182%22%20cy%3D%2268%22%20r%3D%2216%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M138%2066%20Q168%20106%20208%20112%20Q162%20128%20122%20172%20Q128%20118%20138%2066%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%22155%22%20y%3D%22128%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2227%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(14%20155%20128)%22%3E%24%3C%2Ftext%3E%3Ctext%20x%3D%22130%22%20y%3D%22202%22%20font-family%3D%22Arial%20Black%2CImpact%2Csans-serif%22%20font-weight%3D%22900%22%20font-style%3D%22italic%22%20font-size%3D%2226%22%20letter-spacing%3D%221%22%20fill%3D%22%23111111%22%20text-anchor%3D%22middle%22%3EPRESTADITO%24%3C%2Ftext%3E%3C%2Fsvg%3E" alt="PRESTADITO$" class="w-12 h-12 object-contain" /><div class="font-extrabold text-lg text-brand-navy">PRESTADITO<span class="text-brand-red">$</span></div></div>
             <div class="text-xs text-slate-500">Prestaditos El Salvador, S.A. de C.V. • San Salvador, El Salvador</div>
           </div>
           <div class="text-right">
@@ -492,6 +493,7 @@ window.openInvestorPortal = function(id) {
 </script>
 </body>
 </html>
+
 
 
 
