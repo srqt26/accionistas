@@ -307,14 +307,7 @@
   </script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  const replaceQ4 = (node) => {
-    if (node.nodeType === 3) {
-      node.nodeValue = node.nodeValue.replace(/\bQ4\b/g, "T1");
-    } else if (node.nodeType === 1 && node.tagName !== "SCRIPT" && node.tagName !== "STYLE") {
-      node.childNodes.forEach(replaceQ4);
-    }
-  };
-  replaceQ4(document.body);
+  
   const origRender = window.renderAdmin;
   if (typeof origRender === "function") {
     window.renderAdmin = function() {
@@ -499,6 +492,7 @@ window.openInvestorPortal = function(id) {
 </script>
 </body>
 </html>
+
 
 
 
