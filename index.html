@@ -583,8 +583,33 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 </script>
+<script>
+function fmtSV(iso) {
+  if (!iso || typeof iso !== "string") return "—";
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const fixAllDates = () => {
+    const rLabel = document.getElementById("kyc-ronda-range");
+    if (rLabel && state?.rondaMeta) rLabel.textContent = `${fmtSV(state.rondaMeta.inicio)} al ${fmtSV(state.rondaMeta.fin)}`;
+    document.querySelectorAll(".fecha-sub-tag").forEach(el => {
+      el.textContent = el.textContent.replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, m, d) => `${d}/${m}/${y}`);
+    });
+    document.querySelectorAll(".vigencia-cert").forEach(el => {
+      el.textContent = el.textContent.replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, m, d) => `${d}/${m}/${y}`);
+    });
+    document.querySelectorAll("#inv-ledger-box tbody td:nth-child(3)").forEach(td => {
+      td.textContent = td.textContent.replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, m, d) => `${d}/${m}/${y}`);
+    });
+  };
+  new MutationObserver(fixAllDates).observe(document.body, { childList: true, subtree: true });
+  setTimeout(fixAllDates, 150);
+});
+</script>
 </body>
 </html>
+
 
 
 
