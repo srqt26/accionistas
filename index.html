@@ -16,5 +16,93 @@ function renderAdm(){
 function loginInv(e){e.preventDefault();const f=document.getElementById("f-folio").value.trim().toUpperCase(),m=document.getElementById("f-email").value.trim().toLowerCase();const s=db.shareholders.find(x=>x.id===f&&x.email.toLowerCase()===m);if(!s)return alert("Datos no encontrados");renderInv(s.id);}
 async function renderInv(id){const s=db.shareholders.find(x=>x.id===id);if(!s)return;curInv=id;document.getElementById("inv-login").classList.add("hidden");document.getElementById("inv-dash").classList.remove("hidden");const tr=(s.shares*1000*0.045).toFixed(2);document.getElementById("inv-title").textContent=s.name;document.getElementById("inv-sub").textContent=`Folio: ${s.id} • ${s.shares} acciones • ${s.bank} (${s.account})`;document.getElementById("inv-ledger").innerHTML=`<table class="w-full text-left text-xs"><thead class="bg-slate-50 uppercase"><tr><th class="p-3">Trimestre</th><th class="p-3">Monto (4.5%)</th><th class="p-3">Fecha</th><th class="p-3">Referencia</th><th class="p-3">Estado</th></tr></thead><tbody class="divide-y">${["T1","T2","T3","T4"].map((k,i)=>{const p=s.pagos?.[k],ok=!!(s.t?.[k]||p);return `<tr><td class="p-3 font-bold">Trimestre ${i+1} (${k})</td><td class="p-3 font-bold text-emerald-700">$${tr} USD</td><td class="p-3">${p?.date?sv(p.date):"—"}</td><td class="p-3 font-mono">${p?.ref||"—"}</td><td class="p-3 font-bold ${ok?\x27text-emerald-700\x27:\x27text-amber-700\x27}">${ok?\x27Pagado\x27:\x27Programado\x27}</td></tr>`;}).join("")}</tbody></table>`;document.getElementById("c-folio").textContent=s.id;document.getElementById("c-text").innerHTML=`La sociedad <b>Prestaditos El Salvador, S.A. de C.V.</b> certifica que <b>${s.name}</b> (${s.doc}) posee <b>${s.shares} acciones nominativas</b> de Ronda 1 ($1,000.00 USD c/u), con rendimiento preferente del <b>1.5% mensual</b>, liquidable de forma trimestral (<b>4.5%</b> en T1, T2, T3 y T4) en <b>${s.bank} (Cta. ${s.account})</b>.<br><span class="text-xs text-slate-600">Fecha de suscripción: ${sv(s.sub)} | Plazo pactado: <b>${s.term||3} años</b> • Vencimiento: <b>${sv(addYears(s.sub,s.term||3))}</b>.</span>`;const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`${s.id}|${s.doc}|${s.shares}|${s.sub}|${db.ronda.fin}`));const hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");document.getElementById("c-hash").textContent="SHA-256: "+hex;document.getElementById("c-qr").src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data="+encodeURIComponent(location.href+"?folio="+s.id);}
 function logoutInv(){curInv=null;document.getElementById("inv-dash").classList.add("hidden");document.getElementById("inv-login").classList.remove("hidden");}
-</script></body></html>
+</script><script>
+(function(){
+  const svFmt = d => { if(!d) return "—"; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : d; };
+  const addYrs = (iso, yrs) => { if(!iso) return ""; const p = iso.split("-"); return `${+p[0]+(+yrs||3)}-${p[1]}-${p[2]}`; };
+  const hoy = new Date().toISOString().slice(0,10);
+
+  function injectTermFields() {
+    const form = document.querySelector("#tab-kyc form, #view-kyc form");
+    if (!form || document.getElementById("real-term-box")) return;
+    const btn = form.querySelector("button[type='submit'], button:not([type])");
+    const box = document.createElement("div");
+    box.id = "real-term-box";
+    box.className = "p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs";
+    box.innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Fecha real de suscripción</label>
+          <input type="date" id="real-sub-date" value="${hoy}" required class="w-full px-2.5 py-1.5 border rounded-lg bg-white" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Plazo de las acciones</label>
+          <select id="real-term-yrs" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-semibold">
+            <option value="2">2 Años (8 trimestres • 36%)</option>
+            <option value="3" selected>3 Años (12 trimestres • 54%)</option>
+            <option value="5">5 Años (20 trimestres • 90%)</option>
+          </select>
+        </div>
+      </div>
+      <div class="text-slate-600 pt-1 border-t border-slate-200">
+        Vigencia calculada: <strong id="real-calc-preview" class="text-brand-navy"></strong>
+      </div>`;
+    form.insertBefore(box, btn ? (btn.closest(".flex") || btn) : null);
+
+    const upd = () => {
+      const d = document.getElementById("real-sub-date").value || hoy;
+      const y = +document.getElementById("real-term-yrs").value || 3;
+      document.getElementById("real-calc-preview").textContent = `Del ${svFmt(d)} al ${svFmt(addYrs(d, y))} (${y} años)`;
+    };
+    document.getElementById("real-sub-date").addEventListener("change", upd);
+    document.getElementById("real-term-yrs").addEventListener("change", upd);
+    upd();
+  }
+
+  injectTermFields();
+
+  if (typeof window.addKyc === "function") {
+    const _addKyc = window.addKyc;
+    window.addKyc = function(e) {
+      const subVal = document.getElementById("real-sub-date")?.value || hoy;
+      const termVal = +(document.getElementById("real-term-yrs")?.value || 3);
+      _addKyc(e);
+      if (typeof db !== "undefined" && Array.isArray(db.pending) && db.pending.length) {
+        const last = db.pending[db.pending.length - 1];
+        last.sub = subVal; last.term = termVal; last.end = addYrs(subVal, termVal);
+        if (typeof save === "function") save();
+      }
+    };
+  }
+  if (typeof window.approve === "function") {
+    const _approve = window.approve;
+    window.approve = function(i) {
+      const p = (typeof db !== "undefined" && db.pending) ? db.pending[i] : null;
+      _approve(i);
+      if (p && typeof db !== "undefined" && Array.isArray(db.shareholders) && db.shareholders.length) {
+        const last = db.shareholders[db.shareholders.length - 1];
+        last.sub = p.sub || hoy; last.term = p.term || 3; last.end = addYrs(last.sub, last.term);
+        if (typeof save === "function") save();
+        if (typeof renderAdm === "function") renderAdm();
+      }
+    };
+  }
+  if (typeof window.renderInv === "function") {
+    const _renderInv = window.renderInv;
+    window.renderInv = async function(id) {
+      await _renderInv(id);
+      const s = (typeof db !== "undefined" && db.shareholders) ? db.shareholders.find(x => x.id === id) : null;
+      const cText = document.getElementById("c-text");
+      if (s && cText) {
+        const yrs = s.term || 3;
+        const ini = s.sub || hoy;
+        const fin = s.end || addYrs(ini, yrs);
+        cText.innerHTML = cText.innerHTML.replace(/Fecha de suscripción:.*$/s, `Plazo pactado: <b>${yrs} años</b> (${yrs*4} trimestres) • Inicio real: <b>${svFmt(ini)}</b> • Vencimiento real: <b>${svFmt(fin)}</b>.`);
+      }
+    };
+  }
+})();
+</script>
+</body></html>
+
 
