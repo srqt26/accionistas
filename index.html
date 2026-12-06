@@ -1,198 +1,126 @@
-﻿<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>PRESTADITO$ — Prestaditos El Salvador, S.A. de C.V.</title><script src="https://cdn.tailwindcss.com"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><style>.navy{background:#0A1445}.red{background:#D91E26}.tnavy{color:#0A1445}.tred{color:#D91E26}@media print{.no-print,header,#investor-dashboard>:not(#cert-card){display:none!important}#cert-card{border:2px solid #0A1445!important;box-shadow:none!important}}</style></head><body class="bg-slate-100 text-slate-800"><header class="navy text-white px-4 py-3 no-print"><div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-3"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20260%20220%22%3E%3Crect%20width%3D%22260%22%20height%3D%22220%22%20rx%3D%2218%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2236%22%20r%3D%2218%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M52%2072%20Q96%2086%20146%2038%20Q122%20108%20112%20162%20Q86%20112%2052%2072%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%2295%22%20y%3D%22106%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2230%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-12%2095%20106)%22%3E%24%3C%2Ftext%3E%3Ccircle%20cx%3D%22182%22%20cy%3D%2268%22%20r%3D%2216%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M138%2066%20Q168%20106%20208%20112%20Q162%20128%20122%20172%20Q128%20118%20138%2066%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%22155%22%20y%3D%22128%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2227%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(14%20155%20128)%22%3E%24%3C%2Ftext%3E%3Ctext%20x%3D%22130%22%20y%3D%22202%22%20font-family%3D%22Arial%20Black%2CImpact%2Csans-serif%22%20font-weight%3D%22900%22%20font-style%3D%22italic%22%20font-size%3D%2226%22%20letter-spacing%3D%221%22%20fill%3D%22%23111111%22%20text-anchor%3D%22middle%22%3EPRESTADITO%24%3C%2Ftext%3E%3C%2Fsvg%3E" class="w-10 h-10 rounded bg-white p-0.5 object-contain"/><div class="font-extrabold">PRESTADITO<span class="text-red-400">$</span> <span id="db-status" class="ml-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200">Conectando...</span></div></div><div class="flex gap-2 text-xs"><button onclick="showTab(\x27inv\x27)" class="px-3 py-1.5 rounded bg-red-600 font-bold">Portal Accionista</button><button onclick="showTab(\x27kyc\x27)" class="px-3 py-1.5 rounded bg-white/10 font-bold">KYC</button><button onclick="openAdmin()" class="px-3 py-1.5 rounded bg-white/10 font-bold">Admin 🔒</button></div></div></header><main class="max-w-5xl mx-auto p-4 space-y-5"><section id="tab-inv" class="space-y-4"><div id="inv-login" class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow border no-print"><h2 class="text-lg font-extrabold tnavy mb-3">Portal de Accionistas (Ronda 1)</h2><form onsubmit="loginInv(event)" class="space-y-3"><input id="f-folio" required placeholder="Folio (Ej. INV-R1-001)" class="w-full px-3 py-2 border rounded-lg text-sm uppercase"/><input id="f-email" type="email" required placeholder="Correo registrado" class="w-full px-3 py-2 border rounded-lg text-sm"/><button class="w-full py-2 rounded-lg navy text-white text-sm font-bold">Ingresar</button></form></div><div id="inv-dash" class="hidden space-y-4"><div class="bg-white p-5 rounded-2xl border flex justify-between items-center no-print"><div><h2 id="inv-title" class="text-xl font-extrabold tnavy"></h2><p id="inv-sub" class="text-xs text-slate-500"></p></div><div class="flex gap-2"><button onclick="window.print()" class="px-3 py-2 rounded-lg navy text-white text-xs font-bold">Imprimir Certificado</button><button onclick="logoutInv()" class="px-3 py-2 rounded-lg border text-xs font-bold">Salir</button></div></div><div id="inv-ledger" class="bg-white rounded-2xl border overflow-hidden no-print"></div><div id="cert-card" class="bg-white p-6 rounded-2xl border-2 border-slate-900"><div class="flex justify-between items-start border-b pb-3 mb-4"><div class="flex items-center gap-3"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20260%20220%22%3E%3Crect%20width%3D%22260%22%20height%3D%22220%22%20rx%3D%2218%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2236%22%20r%3D%2218%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M52%2072%20Q96%2086%20146%2038%20Q122%20108%20112%20162%20Q86%20112%2052%2072%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%2295%22%20y%3D%22106%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2230%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-12%2095%20106)%22%3E%24%3C%2Ftext%3E%3Ccircle%20cx%3D%22182%22%20cy%3D%2268%22%20r%3D%2216%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M138%2066%20Q168%20106%20208%20112%20Q162%20128%20122%20172%20Q128%20118%20138%2066%20Z%22%20fill%3D%22%23E11D24%22%2F%3E%3Ctext%20x%3D%22155%22%20y%3D%22128%22%20font-family%3D%22Arial%20Black%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2227%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(14%20155%20128)%22%3E%24%3C%2Ftext%3E%3Ctext%20x%3D%22130%22%20y%3D%22202%22%20font-family%3D%22Arial%20Black%2CImpact%2Csans-serif%22%20font-weight%3D%22900%22%20font-style%3D%22italic%22%20font-size%3D%2226%22%20letter-spacing%3D%221%22%20fill%3D%22%23111111%22%20text-anchor%3D%22middle%22%3EPRESTADITO%24%3C%2Ftext%3E%3C%2Fsvg%3E" class="w-12 h-12 object-contain"/><div><div class="font-extrabold tnavy">PRESTADITO<span class="tred">$</span></div><div class="text-xs text-slate-500">Prestaditos El Salvador, S.A. de C.V.</div></div></div><div class="text-right text-xs"><div class="font-bold text-slate-400">CERTIFICADO</div><div id="c-folio" class="font-mono font-bold tred"></div></div></div><p id="c-text" class="text-sm leading-relaxed"></p><div class="mt-4 pt-3 border-t flex justify-between items-center text-[11px] text-slate-500"><span id="c-hash" class="font-mono break-all"></span><img id="c-qr" class="w-14 h-14 border rounded p-0.5"/></div></div></div></section><section id="tab-kyc" class="hidden bg-white p-6 rounded-2xl border max-w-xl mx-auto no-print"><h2 class="text-lg font-extrabold tnavy mb-3">Suscripción Ronda 1 (01/07/2026 – 31/12/2026)</h2><form onsubmit="addKyc(event)" class="space-y-3 text-sm"><input id="k-name" required placeholder="Nombre completo" class="w-full px-3 py-2 border rounded-lg"/><input id="k-doc" required placeholder="DUI / NIT" class="w-full px-3 py-2 border rounded-lg"/><input id="k-email" type="email" required placeholder="Correo" class="w-full px-3 py-2 border rounded-lg"/><input id="k-phone" placeholder="WhatsApp +503..." class="w-full px-3 py-2 border rounded-lg"/><input id="k-shares" type="number" min="1" max="500" value="10" required class="w-full px-3 py-2 border rounded-lg"/><select id="k-term" class="w-full px-3 py-2 border rounded-lg bg-white"><option value="2">Plazo: 2 Años (8 trimestres)</option><option value="3" selected>Plazo: 3 Años (12 trimestres)</option><option value="5">Plazo: 5 Años (20 trimestres)</option></select><input id="k-bank" required value="Banco Agrícola" class="w-full px-3 py-2 border rounded-lg"/><input id="k-acc" required placeholder="Cuenta bancaria" class="w-full px-3 py-2 border rounded-lg"/><button class="w-full py-2.5 rounded-lg red text-white font-bold">Enviar Solicitud</button></form></section><section id="tab-adm" class="hidden bg-white p-6 rounded-2xl border space-y-4 no-print"><div class="flex justify-between items-center"><h2 class="text-lg font-extrabold tnavy">Cap Table Ronda 1 (T1–T4 • 4.5%)</h2><button onclick="showTab(\x27inv\x27)" class="px-3 py-1 rounded bg-slate-200 text-xs font-bold">Salir</button></div><div id="adm-pending" class="space-y-2"></div><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 uppercase"><tr><th class="p-2">Folio</th><th class="p-2">Socio / Vigencia</th><th class="p-2">Acciones</th><th class="p-2">Trimestre 4.5%</th><th class="p-2">T1–T4</th><th class="p-2">Portal</th></tr></thead><tbody id="adm-rows" class="divide-y"></tbody></table></div></section></main><script>
-const fb={apiKey:"AIzaSyBjpFfmi0lwbMtzwvwLlueCkRnnLwF-SCw",authDomain:"prestaditos-accionistas.firebaseapp.com",projectId:"prestaditos-accionistas",storageBucket:"prestaditos-accionistas.firebasestorage.app",messagingSenderId:"712710367441",appId:"1:712710367441:web:6cab2e7916f4d6f0c6fdf0"};
-let db={ronda:{inicio:"2026-07-01",fin:"2026-12-31"},shareholders:[{id:"INV-R1-001",name:"Carlos Alberto Méndez",doc:"03482910-4",email:"carlos.mendez@inversiones.sv",phone:"+50370001111",bank:"Banco Agrícola",account:"301-884920-1",shares:100,sub:"2026-07-01",t:{T1:true,T2:false,T3:false,T4:false},pagos:{}}],pending:[]},ref=null,curInv=null;
-const addYears=(d,y)=>{if(!d)return"";const p=d.split("-");return `${+p[0]+(+y||3)}-${p[1]}-${p[2]}`;};const sv=d=>{if(!d)return"—";const m=d.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:d;};
-function save(){localStorage.setItem("p_sv_db",JSON.stringify(db));if(ref)ref.set(db);}
-try{firebase.initializeApp(fb);ref=firebase.firestore().collection("rondas").doc("prestaditos_ronda_1");ref.onSnapshot(s=>{const b=document.getElementById("db-status");b.textContent="Firebase Live";b.className="ml-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200";if(s.exists){db=Object.assign(db,s.data());if(curInv)renderInv(curInv);if(!document.getElementById("tab-adm").classList.contains("hidden"))renderAdm();}else ref.set(db);},()=>{document.getElementById("db-status").textContent="Modo Local";});}catch(e){document.getElementById("db-status").textContent="Modo Local";}
-function showTab(t){["inv","kyc","adm"].forEach(x=>document.getElementById("tab-"+x).classList.add("hidden"));document.getElementById("tab-"+t).classList.remove("hidden");if(t==="adm")renderAdm();}
-function openAdmin(){if(prompt("PIN de Administrador:")==="2026")showTab("adm");else alert("PIN incorrecto");}
-function addKyc(e){e.preventDefault();db.pending.push({name:k-name.value,doc:k-doc.value,email:k-email.value,phone:k-phone.value,shares:+k-shares.value,bank:k-bank.value,account:k-acc.value,sub:new Date().toISOString().slice(0,10),term:+(document.getElementById("k-term")?.value||3)});save();e.target.reset();alert("Solicitud enviada");showTab("inv");}
-function approve(i){const p=db.pending[i];db.shareholders.push({id:"INV-R1-"+String(db.shareholders.length+1).padStart(3,"0"),name:p.name,doc:p.doc,email:p.email,phone:p.phone||"",bank:p.bank,account:p.account,shares:p.shares,sub:p.sub||"2026-07-01",term:p.term||3,t:{T1:false,T2:false,T3:false,T4:false},pagos:{}});db.pending.splice(i,1);save();renderAdm();}
-function payT(id,k){const s=db.shareholders.find(x=>x.id===id);if(!s)return;s.t=s.t||{};s.pagos=s.pagos||{};const val=!s.t[k];s.t[k]=val;if(val){const dt=prompt("Fecha pago (AAAA-MM-DD):",new Date().toISOString().slice(0,10))||new Date().toISOString().slice(0,10);const rf=prompt("Referencia bancaria:","TRF-SV-001")||"TRF-SV-001";s.pagos[k]={date:dt,ref:rf};}else delete s.pagos[k];save();renderAdm();}
-function renderAdm(){
-  document.getElementById("adm-pending").innerHTML=db.pending.map((p,i)=>`<div class="p-3 bg-amber-50 border rounded-lg flex justify-between items-center text-xs"><span><b>${p.name}</b> • ${p.shares} acc. • ${p.bank}</span><button onclick="approve(${i})" class="px-3 py-1 rounded bg-emerald-600 text-white font-bold">Aprobar</button></div>`).join("");
-  document.getElementById("adm-rows").innerHTML=db.shareholders.map(s=>{const cap=s.shares*1000,tr=(cap*0.045).toFixed(2);const btns=["T1","T2","T3","T4"].map(k=>`<button onclick="payT(\x27${s.id}\x27,\x27${k}\x27)" class="px-2 py-0.5 rounded font-bold border ${s.t?.[k]?\x27bg-emerald-600 text-white\x27:\x27bg-slate-100\x27}">${k}</button>`).join(" ");return `<tr><td class="p-2 font-mono font-bold tred">${s.id}</td><td class="p-2"><b>${s.name}</b><div class="text-[11px] text-slate-500">Plazo: ${s.term||3} años • Inicio: ${sv(s.sub)} • Vence: ${sv(addYears(s.sub,s.term||3))}</div></td><td class="p-2 font-bold">${s.shares} ($${cap.toLocaleString()})</td><td class="p-2 font-bold text-emerald-700">$${tr}</td><td class="p-2 space-x-1">${btns}</td><td class="p-2"><button onclick="showTab(\x27inv\x27);renderInv(\x27${s.id}\x27)" class="underline font-bold tnavy">Ver</button></td></tr>`;}).join("");
-}
-function loginInv(e){e.preventDefault();const f=document.getElementById("f-folio").value.trim().toUpperCase(),m=document.getElementById("f-email").value.trim().toLowerCase();const s=db.shareholders.find(x=>x.id===f&&x.email.toLowerCase()===m);if(!s)return alert("Datos no encontrados");renderInv(s.id);}
-async function renderInv(id){const s=db.shareholders.find(x=>x.id===id);if(!s)return;curInv=id;document.getElementById("inv-login").classList.add("hidden");document.getElementById("inv-dash").classList.remove("hidden");const tr=(s.shares*1000*0.045).toFixed(2);document.getElementById("inv-title").textContent=s.name;document.getElementById("inv-sub").textContent=`Folio: ${s.id} • ${s.shares} acciones • ${s.bank} (${s.account})`;document.getElementById("inv-ledger").innerHTML=`<table class="w-full text-left text-xs"><thead class="bg-slate-50 uppercase"><tr><th class="p-3">Trimestre</th><th class="p-3">Monto (4.5%)</th><th class="p-3">Fecha</th><th class="p-3">Referencia</th><th class="p-3">Estado</th></tr></thead><tbody class="divide-y">${["T1","T2","T3","T4"].map((k,i)=>{const p=s.pagos?.[k],ok=!!(s.t?.[k]||p);return `<tr><td class="p-3 font-bold">Trimestre ${i+1} (${k})</td><td class="p-3 font-bold text-emerald-700">$${tr} USD</td><td class="p-3">${p?.date?sv(p.date):"—"}</td><td class="p-3 font-mono">${p?.ref||"—"}</td><td class="p-3 font-bold ${ok?\x27text-emerald-700\x27:\x27text-amber-700\x27}">${ok?\x27Pagado\x27:\x27Programado\x27}</td></tr>`;}).join("")}</tbody></table>`;document.getElementById("c-folio").textContent=s.id;document.getElementById("c-text").innerHTML=`La sociedad <b>Prestaditos El Salvador, S.A. de C.V.</b> certifica que <b>${s.name}</b> (${s.doc}) posee <b>${s.shares} acciones nominativas</b> de Ronda 1 ($1,000.00 USD c/u), con rendimiento preferente del <b>1.5% mensual</b>, liquidable de forma trimestral (<b>4.5%</b> en T1, T2, T3 y T4) en <b>${s.bank} (Cta. ${s.account})</b>.<br><span class="text-xs text-slate-600">Fecha de suscripción: ${sv(s.sub)} | Plazo pactado: <b>${s.term||3} años</b> • Vencimiento: <b>${sv(addYears(s.sub,s.term||3))}</b>.</span>`;const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`${s.id}|${s.doc}|${s.shares}|${s.sub}|${db.ronda.fin}`));const hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");document.getElementById("c-hash").textContent="SHA-256: "+hex;document.getElementById("c-qr").src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data="+encodeURIComponent(location.href+"?folio="+s.id);}
-function logoutInv(){curInv=null;document.getElementById("inv-dash").classList.add("hidden");document.getElementById("inv-login").classList.remove("hidden");}
-</script><script>
-(function(){
-  const svFmt = d => { if(!d) return "—"; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : d; };
-  const addYrs = (iso, yrs) => { if(!iso) return ""; const p = iso.split("-"); return `${+p[0]+(+yrs||3)}-${p[1]}-${p[2]}`; };
-  const hoy = new Date().toISOString().slice(0,10);
-
-  function injectTermFields() {
-    const form = document.querySelector("#tab-kyc form, #view-kyc form");
-    if (!form || document.getElementById("real-term-box")) return;
-    const btn = form.querySelector("button[type='submit'], button:not([type])");
-    const box = document.createElement("div");
-    box.id = "real-term-box";
-    box.className = "p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs";
-    box.innerHTML = `
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRESTADITO$ — Prestaditos El Salvador, S.A. de C.V.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    .navy{background:#0A1445}.red{background:#D91E26}.tnavy{color:#0A1445}.tred{color:#D91E26}
+    @media print{.no-print,header,#inv-dash>:not(#cert-card){display:none!important}body{background:#fff!important}#cert-card{border:2px solid #0A1445!important;box-shadow:none!important;margin:0!important}}
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <header class="navy text-white px-4 py-3 shadow no-print">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <img id="app-logo" alt="PRESTADITO$" class="w-10 h-10 rounded bg-white p-0.5 object-contain" />
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Fecha real de suscripción</label>
-          <input type="date" id="real-sub-date" value="${hoy}" required class="w-full px-2.5 py-1.5 border rounded-lg bg-white" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Plazo de las acciones</label>
-          <select id="real-term-yrs" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-semibold">
-            <option value="2">2 Años (8 trimestres • 36%)</option>
-            <option value="3" selected>3 Años (12 trimestres • 54%)</option>
-            <option value="5">5 Años (20 trimestres • 90%)</option>
-          </select>
+          <div class="font-extrabold leading-tight">PRESTADITO<span class="text-red-400">$</span> <span id="db-status" class="ml-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200">Conectando...</span></div>
+          <div class="text-[11px] text-slate-300">Prestaditos El Salvador, S.A. de C.V. • Ronda 1</div>
         </div>
       </div>
-      <div class="text-slate-600 pt-1 border-t border-slate-200">
-        Vigencia calculada: <strong id="real-calc-preview" class="text-brand-navy"></strong>
-      </div>`;
-    form.insertBefore(box, btn ? (btn.closest(".flex") || btn) : null);
-
-    const upd = () => {
-      const d = document.getElementById("real-sub-date").value || hoy;
-      const y = +document.getElementById("real-term-yrs").value || 3;
-      document.getElementById("real-calc-preview").textContent = `Del ${svFmt(d)} al ${svFmt(addYrs(d, y))} (${y} años)`;
-    };
-    document.getElementById("real-sub-date").addEventListener("change", upd);
-    document.getElementById("real-term-yrs").addEventListener("change", upd);
-    upd();
-  }
-
-  injectTermFields();
-
-  if (typeof window.addKyc === "function") {
-    const _addKyc = window.addKyc;
-    window.addKyc = function(e) {
-      const subVal = document.getElementById("real-sub-date")?.value || hoy;
-      const termVal = +(document.getElementById("real-term-yrs")?.value || 3);
-      _addKyc(e);
-      if (typeof db !== "undefined" && Array.isArray(db.pending) && db.pending.length) {
-        const last = db.pending[db.pending.length - 1];
-        last.sub = subVal; last.term = termVal; last.end = addYrs(subVal, termVal);
-        if (typeof save === "function") save();
-      }
-    };
-  }
-  if (typeof window.approve === "function") {
-    const _approve = window.approve;
-    window.approve = function(i) {
-      const p = (typeof db !== "undefined" && db.pending) ? db.pending[i] : null;
-      _approve(i);
-      if (p && typeof db !== "undefined" && Array.isArray(db.shareholders) && db.shareholders.length) {
-        const last = db.shareholders[db.shareholders.length - 1];
-        last.sub = p.sub || hoy; last.term = p.term || 3; last.end = addYrs(last.sub, last.term);
-        if (typeof save === "function") save();
-        if (typeof renderAdm === "function") renderAdm();
-      }
-    };
-  }
-  if (typeof window.renderInv === "function") {
-    const _renderInv = window.renderInv;
-    window.renderInv = async function(id) {
-      await _renderInv(id);
-      const s = (typeof db !== "undefined" && db.shareholders) ? db.shareholders.find(x => x.id === id) : null;
-      const cText = document.getElementById("c-text");
-      if (s && cText) {
-        const yrs = s.term || 3;
-        const ini = s.sub || hoy;
-        const fin = s.end || addYrs(ini, yrs);
-        cText.innerHTML = cText.innerHTML.replace(/Fecha de suscripción:.*$/s, `Plazo pactado: <b>${yrs} años</b> (${yrs*4} trimestres) • Inicio real: <b>${svFmt(ini)}</b> • Vencimiento real: <b>${svFmt(fin)}</b>.`);
-      }
-    };
-  }
-})();
-</script>
-<script>
-(function(){
-  const svFmt = d => { if(!d) return "—"; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : d; };
-  const addYrs = (iso, yrs) => { if(!iso) return ""; const p = iso.split("-"); return `${+p[0]+(+yrs||3)}-${p[1]}-${p[2]}`; };
-  const hoy = new Date().toISOString().slice(0,10);
-
-  function injectTermFields() {
-    const form = document.querySelector("#tab-kyc form, #view-kyc form");
-    if (!form || document.getElementById("real-term-box")) return;
-    const btn = form.querySelector("button[type='submit'], button:not([type])");
-    const box = document.createElement("div");
-    box.id = "real-term-box";
-    box.className = "p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs";
-    box.innerHTML = `
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Fecha real de suscripción</label>
-          <input type="date" id="real-sub-date" value="${hoy}" required class="w-full px-2.5 py-1.5 border rounded-lg bg-white" />
+      <div class="flex gap-2 text-xs">
+        <button onclick="showTab('inv')" id="b-inv" class="px-3 py-1.5 rounded bg-red-600 font-bold">Portal Accionista</button>
+        <button onclick="showTab('kyc')" id="b-kyc" class="px-3 py-1.5 rounded bg-white/10 font-bold">Suscribir (KYC)</button>
+        <button onclick="openAdmin()" id="b-adm" class="px-3 py-1.5 rounded bg-white/10 font-bold">Admin 🔒</button>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+    <section id="tab-inv" class="space-y-4">
+      <div id="inv-login" class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow border no-print">
+        <h2 class="text-lg font-extrabold tnavy mb-1">Portal de Accionistas (Ronda 1)</h2>
+        <p class="text-xs text-slate-500 mb-4">Consulta tus acciones, trimestres T1–T4 y certificado nominativo.</p>
+        <form onsubmit="loginInv(event)" class="space-y-3">
+          <input id="f-folio" required placeholder="Folio (Ej. INV-R1-001)" class="w-full px-3 py-2 border rounded-lg text-sm uppercase" />
+          <input id="f-email" type="email" required placeholder="Correo electrónico registrado" class="w-full px-3 py-2 border rounded-lg text-sm" />
+          <button type="submit" class="w-full py-2.5 rounded-lg navy text-white text-sm font-bold">Ingresar a mi Portafolio</button>
+        </form>
+      </div>
+      <div id="inv-dash" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-2xl border flex flex-wrap justify-between items-center gap-3 no-print">
+          <div><h2 id="inv-title" class="text-xl font-extrabold tnavy"></h2><p id="inv-sub" class="text-xs text-slate-500"></p></div>
+          <div class="flex gap-2"><button onclick="window.print()" class="px-3.5 py-2 rounded-lg navy text-white text-xs font-bold">Imprimir Certificado</button><button onclick="logoutInv()" class="px-3.5 py-2 rounded-lg border text-xs font-bold">Salir</button></div>
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Plazo de las acciones</label>
-          <select id="real-term-yrs" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-semibold">
-            <option value="2">2 Años (8 trimestres • 36%)</option>
-            <option value="3" selected>3 Años (12 trimestres • 54%)</option>
-            <option value="5">5 Años (20 trimestres • 90%)</option>
-          </select>
+        <div id="inv-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print"></div>
+        <div id="inv-ledger" class="bg-white rounded-2xl border overflow-hidden no-print"></div>
+        <div id="cert-card" class="bg-white p-6 rounded-2xl border-2 border-slate-900">
+          <div class="flex justify-between items-start border-b pb-3 mb-4 gap-3">
+            <div class="flex items-center gap-3"><img id="cert-logo" alt="PRESTADITO$" class="w-12 h-12 object-contain" /><div><div class="font-extrabold tnavy">PRESTADITO<span class="tred">$</span></div><div class="text-xs text-slate-500">Prestaditos El Salvador, S.A. de C.V. • El Salvador</div></div></div>
+            <div class="text-right text-xs"><div class="font-bold text-slate-400">CERTIFICADO NOMINATIVO</div><div id="c-folio" class="font-mono font-bold tred"></div></div>
+          </div>
+          <p id="c-text" class="text-sm leading-relaxed"></p>
+          <div class="mt-5 pt-3 border-t flex justify-between items-center gap-3 text-[11px] text-slate-500"><span id="c-hash" class="font-mono break-all"></span><img id="c-qr" alt="QR" class="w-14 h-14 border rounded p-0.5 bg-white shrink-0" /></div>
         </div>
       </div>
-      <div class="text-slate-600 pt-1 border-t border-slate-200">
-        Vigencia calculada: <strong id="real-calc-preview" class="text-brand-navy"></strong>
-      </div>`;
-    form.insertBefore(box, btn ? (btn.closest(".flex") || btn) : null);
-
-    const upd = () => {
-      const d = document.getElementById("real-sub-date").value || hoy;
-      const y = +document.getElementById("real-term-yrs").value || 3;
-      document.getElementById("real-calc-preview").textContent = `Del ${svFmt(d)} al ${svFmt(addYrs(d, y))} (${y} años)`;
-    };
-    document.getElementById("real-sub-date").addEventListener("change", upd);
-    document.getElementById("real-term-yrs").addEventListener("change", upd);
-    upd();
-  }
-
-  injectTermFields();
-
-  if (typeof window.addKyc === "function") {
-    const _addKyc = window.addKyc;
-    window.addKyc = function(e) {
-      const subVal = document.getElementById("real-sub-date")?.value || hoy;
-      const termVal = +(document.getElementById("real-term-yrs")?.value || 3);
-      _addKyc(e);
-      if (typeof db !== "undefined" && Array.isArray(db.pending) && db.pending.length) {
-        const last = db.pending[db.pending.length - 1];
-        last.sub = subVal; last.term = termVal; last.end = addYrs(subVal, termVal);
-        if (typeof save === "function") save();
-      }
-    };
-  }
-  if (typeof window.approve === "function") {
-    const _approve = window.approve;
-    window.approve = function(i) {
-      const p = (typeof db !== "undefined" && db.pending) ? db.pending[i] : null;
-      _approve(i);
-      if (p && typeof db !== "undefined" && Array.isArray(db.shareholders) && db.shareholders.length) {
-        const last = db.shareholders[db.shareholders.length - 1];
-        last.sub = p.sub || hoy; last.term = p.term || 3; last.end = addYrs(last.sub, last.term);
-        if (typeof save === "function") save();
-        if (typeof renderAdm === "function") renderAdm();
-      }
-    };
-  }
-  if (typeof window.renderInv === "function") {
-    const _renderInv = window.renderInv;
-    window.renderInv = async function(id) {
-      await _renderInv(id);
-      const s = (typeof db !== "undefined" && db.shareholders) ? db.shareholders.find(x => x.id === id) : null;
-      const cText = document.getElementById("c-text");
-      if (s && cText) {
-        const yrs = s.term || 3;
-        const ini = s.sub || hoy;
-        const fin = s.end || addYrs(ini, yrs);
-        cText.innerHTML = cText.innerHTML.replace(/Fecha de suscripción:.*$/s, `Plazo pactado: <b>${yrs} años</b> (${yrs*4} trimestres) • Inicio real: <b>${svFmt(ini)}</b> • Vencimiento real: <b>${svFmt(fin)}</b>.`);
-      }
-    };
-  }
-})();
-</script>
-<script>(function(){const b=document.getElementById("db-status");setTimeout(()=>{if(b&&/Conectando/i.test(b.textContent)){b.textContent="Modo Local";b.className="ml-1 px-2 py-0.5 text-[10px] rounded-full bg-slate-500/30 text-slate-200 font-semibold";}},4000);})();</script>
-</body></html>
-
-
-
-
+    </section>
+    <section id="tab-kyc" class="hidden bg-white p-6 rounded-2xl border max-w-xl mx-auto no-print">
+      <h2 class="text-lg font-extrabold tnavy mb-1">Suscripción Ronda 1 ($1,000 USD / acción)</h2>
+      <p class="text-xs text-slate-500 mb-4">1.5% mensual • Pago trimestral 4.5% (T1–T4)</p>
+      <form onsubmit="addKyc(event)" class="space-y-3 text-sm">
+        <input id="k-name" required placeholder="Nombre completo o Razón Social" class="w-full px-3 py-2 border rounded-lg" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="k-doc" required placeholder="DUI / Pasaporte / NIT" class="w-full px-3 py-2 border rounded-lg" />
+          <input id="k-phone" placeholder="WhatsApp (+503 7000-0000)" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <input id="k-email" type="email" required placeholder="Correo electrónico" class="w-full px-3 py-2 border rounded-lg" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold mb-1">Cantidad de Acciones</label><input id="k-shares" type="number" min="1" max="500" value="10" required class="w-full px-3 py-2 border rounded-lg font-bold" /></div>
+          <div><label class="block text-xs font-bold mb-1">Plazo de Inversión</label><select id="k-term" onchange="updKycPreview()" class="w-full px-3 py-2 border rounded-lg bg-white font-semibold"><option value="2">2 Años (8 trimestres)</option><option value="3" selected>3 Años (12 trimestres)</option><option value="5">5 Años (20 trimestres)</option></select></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold mb-1">Fecha real de suscripción</label><input id="k-sub" type="date" onchange="updKycPreview()" required class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block text-xs font-bold mb-1">Banco en El Salvador</label><select id="k-bank" class="w-full px-3 py-2 border rounded-lg bg-white"><option>Banco Agrícola</option><option>BAC Credomatic</option><option>Banco Cuscatlán</option><option>Banco Davivienda</option><option>Banco Promerica</option><option>Banco Hipotecario</option></select></div>
+        </div>
+        <input id="k-acc" required placeholder="Número de cuenta bancaria" class="w-full px-3 py-2 border rounded-lg" />
+        <div id="k-preview" class="p-2.5 rounded-lg bg-slate-50 border text-xs font-semibold tnavy"></div>
+        <button type="submit" class="w-full py-2.5 rounded-lg red text-white font-bold">Enviar Solicitud de Suscripción</button>
+      </form>
+    </section>
+    <section id="tab-adm" class="hidden bg-white p-6 rounded-2xl border space-y-4 no-print">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div><h2 class="text-lg font-extrabold tnavy">Cap Table Ronda 1 — Administración</h2><p id="adm-summary" class="text-xs text-slate-500"></p></div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="changePin()" class="px-3 py-1.5 rounded border text-xs font-bold">Cambiar PIN</button>
+          <button onclick="exportCsv()" class="px-3 py-1.5 rounded border text-xs font-bold">Exportar CSV</button>
+          <button onclick="showTab('inv')" class="px-3 py-1.5 rounded bg-slate-200 text-xs font-bold">Cerrar Admin</button>
+        </div>
+      </div>
+      <div id="adm-pending" class="space-y-2"></div>
+      <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 uppercase border-b"><tr><th class="p-2.5">Folio</th><th class="p-2.5">Accionista / Plazo y Vigencia</th><th class="p-2.5">Banco</th><th class="p-2.5">Acciones</th><th class="p-2.5">Trim. 4.5%</th><th class="p-2.5">Liquidaciones (T1–T4)</th><th class="p-2.5 text-right">Opciones</th></tr></thead><tbody id="adm-rows" class="divide-y"></tbody></table></div>
+    </section>
+  </main>
+  <script>
+    const LOGO="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220"><rect width="260" height="220" rx="18" fill="#FFFFFF"/><circle cx="92" cy="36" r="18" fill="#111111"/><path d="M52 72 Q96 86 146 38 Q122 108 112 162 Q86 112 52 72 Z" fill="#E11D24"/><text x="95" y="106" font-family="Arial Black,sans-serif" font-weight="900" font-size="30" fill="#FFFFFF" text-anchor="middle" transform="rotate(-12 95 106)">$</text><circle cx="182" cy="68" r="16" fill="#111111"/><path d="M138 66 Q168 106 208 112 Q162 128 122 172 Q128 118 138 66 Z" fill="#E11D24"/><text x="155" y="128" font-family="Arial Black,sans-serif" font-weight="900" font-size="27" fill="#FFFFFF" text-anchor="middle" transform="rotate(14 155 128)">$</text><text x="130" y="202" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-style="italic" font-size="26" letter-spacing="1" fill="#111111" text-anchor="middle">PRESTADITO$</text></svg>');
+    document.getElementById("app-logo").src=LOGO; document.getElementById("cert-logo").src=LOGO;
+    const fb={apiKey:"AIzaSyBjpFfmi0lwbMtzwvwLlueCkRnnLwF-SCw",authDomain:"prestaditos-accionistas.firebaseapp.com",projectId:"prestaditos-accionistas",storageBucket:"prestaditos-accionistas.firebasestorage.app",messagingSenderId:"712710367441",appId:"1:712710367441:web:6cab2e7916f4d6f0c6fdf0"};
+    const hoyISO=()=>new Date().toISOString().slice(0,10);
+    const sv=d=>{if(!d)return"—";const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:d;};
+    const addYears=(iso,y)=>{if(!iso)return"";const p=iso.split("-");return `${+p[0]+(+y||3)}-${p[1]}-${p[2]}`;};
+    let db=JSON.parse(localStorage.getItem("p_sv_db")||"null")||{adminPin:"2026",shareholders:[{id:"INV-R1-001",name:"Carlos Alberto Méndez",doc:"03482910-4",email:"carlos.mendez@inversiones.sv",phone:"+50370001111",bank:"Banco Agrícola",account:"301-884920-1",shares:100,sub:"2026-07-01",term:3,t:{T1:true,T2:false,T3:false,T4:false},pagos:{}}],pending:[]},ref=null,curInv=null;
+    function save(){localStorage.setItem("p_sv_db",JSON.stringify(db));if(ref)ref.set(db);}
+    try{firebase.initializeApp(fb);ref=firebase.firestore().collection("rondas").doc("prestaditos_ronda_1");ref.onSnapshot(s=>{const b=document.getElementById("db-status");b.textContent="Firebase Live";b.className="ml-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-bold";if(s.exists){const d=s.data();db.adminPin=d.adminPin||db.adminPin||"2026";db.shareholders=Array.isArray(d.shareholders)?d.shareholders:db.shareholders;db.pending=Array.isArray(d.pending)?d.pending:[];localStorage.setItem("p_sv_db",JSON.stringify(db));if(curInv)renderInv(curInv);if(!document.getElementById("tab-adm").classList.contains("hidden"))renderAdm();}else ref.set(db);},()=>{document.getElementById("db-status").textContent="Modo Local";});}catch(e){document.getElementById("db-status").textContent="Modo Local";}
+    setTimeout(()=>{const b=document.getElementById("db-status");if(b&&b.textContent.includes("Conectando"))b.textContent="Modo Local";},4000);
+    document.getElementById("k-sub").value=hoyISO();
+    function updKycPreview(){const ini=document.getElementById("k-sub").value||hoyISO(),yrs=+(document.getElementById("k-term").value||3);document.getElementById("k-preview").textContent=`Vigencia real: Del ${sv(ini)} al ${sv(addYears(ini,yrs))} (${yrs} años • ${yrs*4} trimestres)`;}
+    updKycPreview();
+    function showTab(t){["inv","kyc","adm"].forEach(x=>{document.getElementById("tab-"+x).classList.add("hidden");document.getElementById("b-"+x).className="px-3 py-1.5 rounded bg-white/10 font-bold";});document.getElementById("tab-"+t).classList.remove("hidden");document.getElementById("b-"+t).className="px-3 py-1.5 rounded bg-red-600 font-bold";if(t==="adm")renderAdm();}
+    function openAdmin(){const p=prompt("Ingresa el PIN de Administración:");if(p===(db.adminPin||"2026"))showTab("adm");else if(p!==null)alert("PIN incorrecto.");}
+    function changePin(){const p=prompt("Nuevo PIN (4 a 12 caracteres):");if(!p||p.trim().length<4)return alert("Mínimo 4 caracteres.");db.adminPin=p.trim();save();alert("PIN actualizado.");}
+    function addKyc(e){e.preventDefault();const sh=+document.getElementById("k-shares").value||0,sold=db.shareholders.reduce((a,b)=>a+(+b.shares||0),0);if(sold+sh>500)return alert("Solo quedan "+(500-sold)+" acciones disponibles.");const sub=document.getElementById("k-sub").value||hoyISO(),term=+(document.getElementById("k-term").value||3);db.pending.push({name:document.getElementById("k-name").value.trim(),doc:document.getElementById("k-doc").value.trim(),email:document.getElementById("k-email").value.trim(),phone:document.getElementById("k-phone").value.trim(),shares:sh,term,sub,end:addYears(sub,term),bank:document.getElementById("k-bank").value,account:document.getElementById("k-acc").value.trim()});save();e.target.reset();document.getElementById("k-sub").value=hoyISO();updKycPreview();alert("Solicitud enviada.");showTab("inv");}
+    function approve(i){const p=db.pending[i];if(!p)return;const sub=p.sub||hoyISO(),term=p.term||3;db.shareholders.push({id:"INV-R1-"+String(db.shareholders.length+1).padStart(3,"0"),name:p.name,doc:p.doc,email:p.email,phone:p.phone||"",bank:p.bank,account:p.account,shares:+p.shares,sub,term,end:addYears(sub,term),t:{T1:false,T2:false,T3:false,T4:false},pagos:{}});db.pending.splice(i,1);save();renderAdm();}
+    function rejectKyc(i){db.pending.splice(i,1);save();renderAdm();}
+    function editSocio(id){const s=db.shareholders.find(x=>x.id===id);if(!s)return;const name=prompt("Nombre:",s.name);if(name===null)return;const shares=+(prompt("Acciones:",s.shares)||s.shares),term=+(prompt("Plazo (2, 3 o 5 años):",s.term||3)||s.term||3),sub=prompt("Fecha inicio (AAAA-MM-DD):",s.sub||hoyISO())||s.sub,bank=prompt("Banco:",s.bank)||s.bank,account=prompt("Cuenta:",s.account)||s.account;s.name=name.trim()||s.name;s.shares=shares;s.term=[2,3,5].includes(term)?term:3;s.sub=sub;s.end=addYears(s.sub,s.term);s.bank=bank;s.account=account;save();renderAdm();}
+    function delSocio(id){if(!confirm("¿Eliminar accionista "+id+"?"))return;db.shareholders=db.shareholders.filter(x=>x.id!==id);save();renderAdm();}
+    function payT(id,k){const s=db.shareholders.find(x=>x.id===id);if(!s)return;s.t=s.t||{};s.pagos=s.pagos||{};const next=!s.t[k];s.t[k]=next;if(next){const dt=prompt("Fecha transferencia (AAAA-MM-DD):",hoyISO())||hoyISO(),rf=prompt("Referencia bancaria:","TRF-SV-"+Math.floor(1000+Math.random()*9000))||"TRF-SV";s.pagos[k]={date:dt,ref:rf.toUpperCase()};const amt=(s.shares*1000*0.045).toFixed(2),msg=`Estimado/a ${s.name}, Prestaditos El Salvador, S.A. de C.V. confirma el abono de ${k} (4.5%) por $${amt} USD a su cuenta ${s.bank} (${s.account}) el ${sv(dt)}. Ref: ${rf.toUpperCase()}. Folio: ${s.id}.`;if(confirm("Pago guardado. ¿Enviar comprobante por WhatsApp?"))window.open(`https://wa.me/${(s.phone||"").replace(/[^\d]/g,"")}?text=${encodeURIComponent(msg)}`,"_blank");}else delete s.pagos[k];save();renderAdm();}
+    function renderAdm(){const sold=db.shareholders.reduce((a,s)=>a+(+s.shares||0),0);document.getElementById("adm-summary").textContent=`Colocadas: ${sold} / 500 acciones ($${(sold*1000).toLocaleString()} USD) • Trimestre total: $${(sold*45).toLocaleString()} USD`;document.getElementById("adm-pending").innerHTML=db.pending.map((p,i)=>`<div class="p-3 bg-amber-50 border border-amber-200 rounded-lg flex flex-wrap justify-between items-center gap-2 text-xs"><span><b>${p.name}</b> (${p.doc}) • <b>${p.shares} acc.</b> • Plazo: <b>${p.term||3} años</b> (${sv(p.sub)} al ${sv(addYears(p.sub,p.term||3))})</span><div class="flex gap-2"><button onclick="approve(${i})" class="px-3 py-1 rounded bg-emerald-600 text-white font-bold">Aprobar</button><button onclick="rejectKyc(${i})" class="px-2.5 py-1 rounded bg-slate-200 font-bold">Rechazar</button></div></div>`).join("");document.getElementById("adm-rows").innerHTML=db.shareholders.map(s=>{const cap=s.shares*1000,tr=(cap*0.045).toFixed(2),yrs=s.term||3,fin=s.end||addYears(s.sub,yrs),btns=["T1","T2","T3","T4"].map(k=>`<button onclick="payT('${s.id}','${k}')" class="px-2 py-0.5 rounded font-bold border ${s.t?.[k]?"bg-emerald-600 text-white border-emerald-600":"bg-slate-100 text-slate-600"}">${k}</button>`).join(" ");return `<tr><td class="p-2.5 font-mono font-bold tred">${s.id}</td><td class="p-2.5"><div class="font-bold tnavy">${s.name}</div><div class="text-[11px] text-slate-500">Plazo: <b>${yrs} años</b> • ${sv(s.sub)} al ${sv(fin)}</div></td><td class="p-2.5"><div>${s.bank}</div><div class="font-mono text-[11px] text-slate-500">${s.account}</div></td><td class="p-2.5 font-bold">${s.shares} ($${cap.toLocaleString()})</td><td class="p-2.5 font-bold text-emerald-700">$${tr}</td><td class="p-2.5 space-x-1 whitespace-nowrap">${btns}</td><td class="p-2.5 text-right space-x-2 whitespace-nowrap"><button onclick="editSocio('${s.id}')" class="font-bold text-slate-600 hover:tred">Editar</button><button onclick="delSocio('${s.id}')" class="font-bold text-red-600">Borrar</button><button onclick="showTab('inv');renderInv('${s.id}')" class="underline font-bold tnavy">Ver</button></td></tr>`;}).join("");}
+    function loginInv(e){e.preventDefault();const f=document.getElementById("f-folio").value.trim().toUpperCase(),m=document.getElementById("f-email").value.trim().toLowerCase(),s=db.shareholders.find(x=>x.id===f&&x.email.toLowerCase()===m);if(!s)return alert("Folio o correo no coinciden.");renderInv(s.id);}
+    async function renderInv(id){const s=db.shareholders.find(x=>x.id===id);if(!s)return;curInv=id;document.getElementById("inv-login").classList.add("hidden");document.getElementById("inv-dash").classList.remove("hidden");const cap=s.shares*1000,tr=(cap*0.045).toFixed(2),yrs=s.term||3,fin=s.end||addYears(s.sub,yrs);document.getElementById("inv-title").textContent=s.name;document.getElementById("inv-sub").textContent=`Folio: ${s.id} • Plazo: ${yrs} años (${sv(s.sub)} al ${sv(fin)}) • ${s.bank} (${s.account})`;document.getElementById("inv-kpis").innerHTML=`<div class="bg-white p-4 rounded-xl border"><div class="text-[11px] font-bold text-slate-400 uppercase">Acciones Ronda 1</div><div class="text-xl font-extrabold tnavy">${s.shares} ($${cap.toLocaleString()})</div></div><div class="bg-white p-4 rounded-xl border"><div class="text-[11px] font-bold text-slate-400 uppercase">Plazo Pactado</div><div class="text-xl font-extrabold tnavy">${yrs} Años (${yrs*4} trim.)</div></div><div class="red text-white p-4 rounded-xl"><div class="text-[11px] font-bold text-red-100 uppercase">Pago Trimestral (4.5%)</div><div class="text-xl font-extrabold">$${tr} USD</div></div>`;document.getElementById("inv-ledger").innerHTML=`<table class="w-full text-left text-xs"><thead class="bg-slate-50 uppercase border-b"><tr><th class="p-3">Trimestre</th><th class="p-3">Monto (4.5%)</th><th class="p-3">Fecha Pago</th><th class="p-3">Referencia</th><th class="p-3 text-right">Estado</th></tr></thead><tbody class="divide-y">${["T1","T2","T3","T4"].map((k,i)=>{const p=s.pagos?.[k],ok=!!(s.t?.[k]||p);return `<tr><td class="p-3 font-bold">Trimestre ${i+1} (${k})</td><td class="p-3 font-bold text-emerald-700">$${tr} USD</td><td class="p-3">${p?.date?sv(p.date):"—"}</td><td class="p-3 font-mono">${p?.ref||"—"}</td><td class="p-3 text-right font-bold ${ok?"text-emerald-700":"text-amber-700"}">${ok?"Pagado":"Programado"}</td></tr>`;}).join("")}</tbody></table>`;document.getElementById("c-folio").textContent=s.id;document.getElementById("c-text").innerHTML=`La sociedad <b>Prestaditos El Salvador, S.A. de C.V.</b> certifica que <b>${s.name}</b> (Doc. ${s.doc}) es legítimo propietario de <b>${s.shares} acciones nominativas</b> de la <b>Ronda 1</b> ($1,000.00 USD c/u), devengando un rendimiento preferente del <b>1.5% mensual</b>, liquidable de forma trimestral (<b>4.5%</b> en T1, T2, T3 y T4) en su cuenta registrada de <b>${s.bank} (Cta. ${s.account})</b>.<br><span class="block mt-2 text-xs text-slate-600">Plazo pactado: <b>${yrs} años</b> (${yrs*4} trimestres) • Fecha real de suscripción: <b>${sv(s.sub)}</b> • Vencimiento real: <b>${sv(fin)}</b>.</span>`;const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`${s.id}|${s.doc}|${s.shares}|${s.sub}|${fin}`)),hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");document.getElementById("c-hash").textContent="SHA-256: "+hex;document.getElementById("c-qr").src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data="+encodeURIComponent(`${location.origin}${location.pathname}?folio=${s.id}&hash=${hex.slice(0,12)}`);}
+    function logoutInv(){curInv=null;document.getElementById("inv-dash").classList.add("hidden");document.getElementById("inv-login").classList.remove("hidden");}
+    function exportCsv(){const r=[["Folio","Nombre","Documento","Correo","Banco","Cuenta","Acciones","Plazo_Anios","Inicio_SV","Vencimiento_SV","T1","T2","T3","T4"]];db.shareholders.forEach(s=>r.push([s.id,`"${s.name}"`,s.doc,s.email,`"${s.bank}"`,s.account,s.shares,s.term||3,sv(s.sub),sv(s.end||addYears(s.sub,s.term||3)),s.t?.T1?"Pagado":"Pendiente",s.t?.T2?"Pagado":"Pendiente",s.t?.T3?"Pagado":"Pendiente",s.t?.T4?"Pagado":"Pendiente"]));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(x=>x.join(",")).join("\n")],{type:"text/csv;charset=utf-8;"}));a.download="CapTable_Prestaditos_R1.csv";a.click();}
+  </script>
+</body>
+</html>
