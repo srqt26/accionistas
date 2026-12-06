@@ -491,8 +491,101 @@ window.openInvestorPortal = function(id) {
   box.innerHTML = `<div class="p-4 border-b border-slate-200"><h3 class="font-bold text-brand-navy text-sm">Historial Oficial de Liquidaciones (T1–T4 • 4.5%)</h3><p class="text-xs text-slate-500">Cuenta registrada: ${s.bank} (${s.account})</p></div><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Periodo</th><th class="px-4 py-2.5">Monto (4.5%)</th><th class="px-4 py-2.5">Fecha Pago</th><th class="px-4 py-2.5">Referencia Bancaria</th><th class="px-4 py-2.5 text-right">Estado</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 };
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  state.rondaMeta = state.rondaMeta || { inicio: "2026-07-01", fin: "2026-12-31" };
+  state.shareholders = (state.shareholders || []).map(s => ({ ...s, fechaSuscripcion: s.fechaSuscripcion || state.rondaMeta.inicio }));
+  const kycForm = document.querySelector("#view-kyc form");
+  if (kycForm && !document.getElementById("kyc-fecha-sub")) {
+    const grid = kycForm.querySelector(".grid");
+    if (grid) {
+      const box = document.createElement("div");
+      box.className = "sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs";
+      box.innerHTML = `<span>Vigencia Ronda 1: <strong id="kyc-ronda-range" class="text-brand-navy">${state.rondaMeta.inicio} al ${state.rondaMeta.fin}</strong></span><label class="flex items-center gap-2 font-semibold">Fecha suscripción: <input type="date" id="kyc-fecha-sub" value="${new Date().toISOString().slice(0,10)}" class="px-2 py-1 border rounded-lg bg-white" /></label>`;
+      grid.parentNode.insertBefore(box, grid.nextSibling);
+    }
+  }
+  const origApprove = window.approveKYC;
+  if (typeof origApprove === "function") {
+    window.approveKYC = function(i) {
+      const p = state.pending[i];
+      origApprove(i);
+      const last = state.shareholders[state.shareholders.length - 1];
+      if (last && p) { last.fechaSuscripcion = p.fechaSuscripcion || new Date().toISOString().slice(0,10); saveState(); renderAdmin(); }
+    };
+  }
+  const origSubmit = window.submitKYC;
+  if (typeof origSubmit === "function") {
+    window.submitKYC = function(e) {
+      const fSub = document.getElementById("kyc-fecha-sub")?.value || new Date().toISOString().slice(0,10);
+      const prevPush = state.pending.push.bind(state.pending);
+      state.pending.push = (item) => prevPush({ ...item, fechaSuscripcion: fSub });
+      try { origSubmit(e); } finally { state.pending.push = prevPush; }
+    };
+  }
+  const origRender = window.renderAdmin;
+  if (typeof origRender === "function") {
+    window.renderAdmin = function() {
+      origRender();
+      const adminMain = document.getElementById("view-admin");
+      if (adminMain && !document.getElementById("ronda-fechas-bar")) {
+        const bar = document.createElement("div");
+        bar.id = "ronda-fechas-bar";
+        bar.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs";
+        bar.innerHTML = `<div class="font-bold text-brand-navy">Periodo de Suscripción Ronda 1</div><div class="flex flex-wrap items-center gap-3"><label class="flex items-center gap-1.5 font-semibold">Inicio: <input type="date" id="ronda-inicio" value="${state.rondaMeta.inicio}" class="px-2.5 py-1 border rounded-lg" /></label><label class="flex items-center gap-1.5 font-semibold">Cierre: <input type="date" id="ronda-fin" value="${state.rondaMeta.fin}" class="px-2.5 py-1 border rounded-lg" /></label><button type="button" onclick="guardarFechasRonda()" class="px-3 py-1.5 rounded-lg brand-navy text-white font-bold">Guardar Fechas</button></div>`;
+        adminMain.insertBefore(bar, adminMain.children[1] || null);
+      } else {
+        const iEl = document.getElementById("ronda-inicio"), fEl = document.getElementById("ronda-fin");
+        if (iEl && document.activeElement !== iEl) iEl.value = state.rondaMeta.inicio;
+        if (fEl && document.activeElement !== fEl) fEl.value = state.rondaMeta.fin;
+      }
+      const rLabel = document.getElementById("kyc-ronda-range");
+      if (rLabel) rLabel.textContent = `${state.rondaMeta.inicio} al ${state.rondaMeta.fin}`;
+      document.querySelectorAll("#cap-table-body tr").forEach((tr, idx) => {
+        const s = state.shareholders[idx];
+        if (s && tr.children[1]) {
+          const fSub = s.fechaSuscripcion || state.rondaMeta.inicio;
+          if (!tr.children[1].querySelector(".fecha-sub-tag")) {
+            const tag = document.createElement("div");
+            tag.className = "fecha-sub-tag text-[11px] text-slate-500 mt-0.5";
+            tag.textContent = `Suscrito: ${fSub} • Cierre ronda: ${state.rondaMeta.fin}`;
+            tr.children[1].appendChild(tag);
+          }
+        }
+      });
+    };
+  }
+  window.guardarFechasRonda = function() {
+    state.rondaMeta = {
+      inicio: document.getElementById("ronda-inicio").value || state.rondaMeta.inicio,
+      fin: document.getElementById("ronda-fin").value || state.rondaMeta.fin
+    };
+    saveState();
+    renderAdmin();
+    alert("Fechas de suscripción de Ronda 1 actualizadas.");
+  };
+  const origOpenInv = window.openInvestorPortal;
+  if (typeof origOpenInv === "function") {
+    window.openInvestorPortal = function(id) {
+      origOpenInv(id);
+      const s = state.shareholders.find(x => x.id === id);
+      if (!s) return;
+      const fSub = s.fechaSuscripcion || state.rondaMeta.inicio;
+      const fFin = state.rondaMeta.fin;
+      const certP = document.querySelector("#investor-dashboard .border-2 p.text-sm");
+      if (certP && !certP.querySelector(".vigencia-cert")) {
+        const span = document.createElement("span");
+        span.className = "vigencia-cert block mt-2 text-xs text-slate-600 font-medium";
+        span.textContent = `Fecha de suscripción: ${fSub} | Cierre / vigencia de suscripción de Ronda 1: ${fFin}.`;
+        certP.appendChild(span);
+      }
+    };
+  }
+});
+</script>
 </body>
 </html>
+
 
 
 
