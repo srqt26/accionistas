@@ -419,8 +419,87 @@ window.openInvestorPortal = function(id) {
   box.innerHTML = `<div class="p-4 border-b border-slate-200"><h3 class="font-bold text-brand-navy text-sm">Historial Oficial de Liquidaciones (T1–T4 • 4.5%)</h3><p class="text-xs text-slate-500">Cuenta registrada: ${s.bank} (${s.account})</p></div><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Periodo</th><th class="px-4 py-2.5">Monto (4.5%)</th><th class="px-4 py-2.5">Fecha Pago</th><th class="px-4 py-2.5">Referencia Bancaria</th><th class="px-4 py-2.5 text-right">Estado</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 };
 </script>
+<div id="pay-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+    <h3 id="pay-modal-title" class="text-lg font-extrabold text-brand-navy">Registrar Liquidación Trimestral</h3>
+    <p id="pay-modal-sub" class="text-xs text-slate-500 mb-4"></p>
+    <form onsubmit="saveTrimestrePayment(event)" class="space-y-3 text-sm">
+      <input type="hidden" id="pay-inv-id" /><input type="hidden" id="pay-trim-key" />
+      <div><label class="block text-xs font-semibold mb-1">Monto Liquidado (4.5% USD)</label><input type="text" id="pay-amount" readonly class="w-full px-3 py-2 border rounded-lg bg-slate-50 font-bold text-emerald-700" /></div>
+      <div><label class="block text-xs font-semibold mb-1">Fecha de Transferencia</label><input type="date" id="pay-date" required class="w-full px-3 py-2 border rounded-lg" /></div>
+      <div><label class="block text-xs font-semibold mb-1">N.º de Referencia / Comprobante Bancario</label><input type="text" id="pay-ref" required placeholder="Ej. TRF-BA-984512" class="w-full px-3 py-2 border rounded-lg font-mono uppercase" /></div>
+      <div class="flex justify-between items-center pt-3 border-t">
+        <button type="button" id="pay-unmark-btn" onclick="unmarkTrimestrePayment()" class="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold hidden">Anular Pago</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="document.getElementById('pay-modal').classList.add('hidden')" class="px-4 py-2 rounded-lg border text-xs font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg brand-red text-white text-xs font-bold">Guardar Pago</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+window.toggleTrimestre = function(id, t) {
+  const s = state.shareholders.find(x => x.id === id);
+  if (!s) return;
+  s.pagos = s.pagos || {};
+  const existing = s.pagos[t];
+  document.getElementById("pay-inv-id").value = id;
+  document.getElementById("pay-trim-key").value = t;
+  document.getElementById("pay-modal-title").textContent = "Liquidación " + t + " — " + s.name;
+  document.getElementById("pay-modal-sub").textContent = "Abono a " + s.bank + " (Cta. " + s.account + ")";
+  document.getElementById("pay-amount").value = "$" + (s.shares * 1000 * 0.045).toLocaleString("en-US", {minimumFractionDigits:2}) + " USD";
+  document.getElementById("pay-date").value = existing?.date || new Date().toISOString().slice(0,10);
+  document.getElementById("pay-ref").value = existing?.ref || "";
+  document.getElementById("pay-unmark-btn").classList.toggle("hidden", !existing);
+  document.getElementById("pay-modal").classList.remove("hidden");
+};
+window.saveTrimestrePayment = function(e) {
+  e.preventDefault();
+  const id = document.getElementById("pay-inv-id").value, t = document.getElementById("pay-trim-key").value;
+  const s = state.shareholders.find(x => x.id === id);
+  if (!s) return;
+  s.trimestres = s.trimestres || { T1:false, T2:false, T3:false, T4:false };
+  s.pagos = s.pagos || {};
+  s.trimestres[t] = true;
+  s.pagos[t] = { date: document.getElementById("pay-date").value, ref: document.getElementById("pay-ref").value.trim().toUpperCase(), amount: s.shares * 1000 * 0.045 };
+  saveState(); renderAdmin();
+  document.getElementById("pay-modal").classList.add("hidden");
+};
+window.unmarkTrimestrePayment = function() {
+  const id = document.getElementById("pay-inv-id").value, t = document.getElementById("pay-trim-key").value;
+  const s = state.shareholders.find(x => x.id === id);
+  if (!s) return;
+  if (s.trimestres) s.trimestres[t] = false;
+  if (s.pagos) delete s.pagos[t];
+  saveState(); renderAdmin();
+  document.getElementById("pay-modal").classList.add("hidden");
+};
+const _origOpenInv = window.openInvestorPortal;
+window.openInvestorPortal = function(id) {
+  _origOpenInv(id);
+  const s = state.shareholders.find(x => x.id === id);
+  if (!s) return;
+  const amt = (s.shares * 1000 * 0.045).toLocaleString("en-US", {minimumFractionDigits:2});
+  let box = document.getElementById("inv-ledger-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "inv-ledger-box";
+    box.className = "bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden";
+    const dash = document.getElementById("investor-dashboard");
+    dash.insertBefore(box, dash.lastElementChild);
+  }
+  const rows = ["T1","T2","T3","T4"].map((t, i) => {
+    const p = s.pagos?.[t];
+    const paid = s.trimestres?.[t] || !!p;
+    return `<tr class="border-t border-slate-100"><td class="px-4 py-3 font-bold text-brand-navy">Trimestre ${i+1} (${t})</td><td class="px-4 py-3 font-semibold text-emerald-700">${amt} USD</td><td class="px-4 py-3 text-xs">${p?.date || "—"}</td><td class="px-4 py-3 font-mono text-xs">${p?.ref || "—"}</td><td class="px-4 py-3 text-right"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${paid?"bg-emerald-100 text-emerald-800":"bg-amber-100 text-amber-800"}">${paid?"Pagado":"Programado"}</span></td></tr>`;
+  }).join("");
+  box.innerHTML = `<div class="p-4 border-b border-slate-200"><h3 class="font-bold text-brand-navy text-sm">Historial Oficial de Liquidaciones (T1–T4 • 4.5%)</h3><p class="text-xs text-slate-500">Cuenta registrada: ${s.bank} (${s.account})</p></div><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Periodo</th><th class="px-4 py-2.5">Monto (4.5%)</th><th class="px-4 py-2.5">Fecha Pago</th><th class="px-4 py-2.5">Referencia Bancaria</th><th class="px-4 py-2.5 text-right">Estado</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+};
+</script>
 </body>
 </html>
+
 
 
 
