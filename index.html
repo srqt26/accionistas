@@ -165,7 +165,7 @@
           </div>
         </div>
         <p class="text-sm text-slate-700 leading-relaxed">
-          La sociedad <strong>Prestaditos El Salvador, S.A. de C.V.</strong> certifica que <strong id="cert-holder" class="text-brand-navy"></strong>, identificado con documento <strong id="cert-doc"></strong>, es legítimo propietario de <strong id="cert-shares" class="text-brand-red"></strong> de la <strong>Ronda 1</strong> con valor nominal de <strong>$1,000.00 USD</strong> cada una, devengando un rendimiento preferente del <strong>1.5% mensual</strong> liquidable trimestralmente (<strong>4.5%</strong>) en su cuenta registrada de <strong id="cert-bank"></strong>.
+          La sociedad <strong>Prestaditos El Salvador, S.A. de C.V.</strong> certifica que <strong id="cert-holder" class="text-brand-navy"></strong>, identificado con documento <strong id="cert-doc"></strong>, es legítimo propietario de <strong id="cert-shares" class="text-brand-red"></strong> de la <strong>Ronda 1</strong> con valor nominal de <strong>$1,000.00 USD</strong> cada una, devengando un rendimiento preferente del <strong>1.5% mensual</strong> liquidable de forma trimestral (<strong>4.5%</strong> en T1, T2, T3 y T4) en su cuenta registrada de <strong id="cert-bank"></strong>.
         </p>
         <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between text-xs text-slate-500">
           <span>Emisión Ronda 1 • Capital Social Autorizado</span>
@@ -309,7 +309,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   const replaceQ4 = (node) => {
     if (node.nodeType === 3) {
-      node.nodeValue = node.nodeValue.replace(/\bQ4\b/g, "T1").replace(/trimestral/gi, "por trimestre (T1–T4)");
+      node.nodeValue = node.nodeValue.replace(/\bQ4\b/g, "T1");
     } else if (node.nodeType === 1 && node.tagName !== "SCRIPT" && node.tagName !== "STYLE") {
       node.childNodes.forEach(replaceQ4);
     }
@@ -499,6 +499,7 @@ window.openInvestorPortal = function(id) {
 </script>
 </body>
 </html>
+
 
 
 
