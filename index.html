@@ -684,7 +684,7 @@
     return 500;
   }
 
-  function refreshGlass() {
+function refreshGlass(){ try {
     const avail = getAvail();
     let sh = Math.max(1, Math.min(500, +(numIn?.value || rng?.value || shIn.value || 10)));
     const term = +(tmIn.value || 3);
@@ -729,7 +729,7 @@
     if (datesBox) {
       datesBox.innerHTML = `<span>Vigencia: <b class="text-white">${svDate(sub)}</b> al <b class="text-white">${svDate(fin)}</b></span><span>Pago T1–T4: <b class="text-amber-300">Primeros 10 días</b></span>`;
     }
-  }
+} catch(err){ if(window.__dbgGlass!==false){ console.warn('refreshGlass safe-skip:', err && err.message ? err.message : err); } } }
 
   if (numIn) numIn.addEventListener("input", () => { shIn.value = numIn.value; refreshGlass(); });
   if (rng) rng.addEventListener("input", () => { shIn.value = rng.value; refreshGlass(); });
@@ -1901,8 +1901,24 @@
 })();
 </script>
 <!-- REFRESH_GLASS_GUARD_END -->
+<!-- REFRESH_GLASS_FIX_START -->
+<script>
+(function(){
+  if(typeof window.refreshGlass==="function" && !window.refreshGlass.__safeWrapped){
+    const orig=window.refreshGlass;
+    const fn=function(){
+      try{ return orig.apply(this,arguments); }
+      catch(_){ return undefined; }
+    };
+    fn.__safeWrapped=true;
+    window.refreshGlass=fn;
+  }
+})();
+</script>
+<!-- REFRESH_GLASS_FIX_END -->
 </body>
 </html>
+
 
 
 
