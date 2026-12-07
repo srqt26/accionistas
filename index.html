@@ -1247,41 +1247,54 @@
   function fmtUSD(n){
     return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(Number(n)||0);
   }
-  function isInvestorLoggedIn(){
-    const inv=document.getElementById("tab-inv");
-    if(!inv)return false;
-    const loginCard=inv.querySelector("#inv-login,#investor-login,[data-inv-login]");
-    if(loginCard && !loginCard.classList.contains("hidden") && loginCard.offsetParent!==null)return false;
-    const dashArea=inv.querySelector("#inv-portal-body,#inv-content,#investor-dashboard,[data-inv-panel]");
-    if(dashArea)return !dashArea.classList.contains("hidden") && dashArea.offsetParent!==null;
-    const pwdInput=inv.querySelector('input[type="password"],input[placeholder*="DUI" i],input[placeholder*="Folio" i],input[placeholder*="Código" i]');
-    if(pwdInput && pwdInput.offsetParent!==null)return false;
-    return Boolean(window.currentInvestor || window.loggedInvestor);
+  function hasVisibleLoginControls(inv){
+    const inputs=[...inv.querySelectorAll("input")].filter(el=>el.offsetParent!==null && !el.closest("#inv-exec-dash"));
+    const loginBtns=[...inv.querySelectorAll("button")].filter(el=>{
+      if(el.offsetParent===null || el.closest("#inv-exec-dash"))return false;
+      return /ingresar|entrar|acceder|consultar|iniciar\s*sesi/i.test((el.textContent||"").trim());
+    });
+    return inputs.length>0 || loginBtns.length>0;
   }
-  function getInvestorData(){
-    const u=window.currentInvestor || window.loggedInvestor || {};
-    const shares=Number(u.shares || u.acciones || window.currentInvestorShares) || 0;
-    const years=Number(u.years || u.plazo || window.currentInvestorYears) || 2;
-    const startRaw=u.createdAt || u.fecha || u.startDate || new Date();
-    const startDt=(startRaw && typeof startRaw.toDate==="function")?startRaw.toDate():new Date(startRaw);
-    const validStart=isNaN(startDt)?new Date():startDt;
-    const hash=u.hash || u.sha256 || "Verificado en certificado";
-    return { shares, years, validStart, hash };
+  function extractAuthenticatedInvestor(inv){
+    if(hasVisibleLoginControls(inv))return null;
+    const u=window.currentInvestor || window.loggedInvestor || window.activeInvestor || null;
+    if(u && Number(u.shares || u.acciones)>0){
+      return {
+        shares:Number(u.shares || u.acciones),
+        years:Number(u.years || u.plazo) || 2,
+        startRaw:u.createdAt || u.fecha || u.startDate || new Date(),
+        hash:u.hash || u.sha256 || "Verificado en certificado"
+      };
+    }
+    const text=(inv.innerText||"").replace(/\s+/g," ");
+    const hasLogout=/cerrar\s*sesi|salir|certificado|sha-?256/i.test(text);
+    const mShares=text.match(/(\d+)\s*acciones/i);
+    if(hasLogout && mShares && Number(mShares[1])>0){
+      const mYears=text.match(/\b(2|3|5)\s*a[ñn]os\b/i);
+      const mDate=text.match(/\b(\d{2}\/\d{2}\/\d{4})\b/);
+      return {
+        shares:Number(mShares[1]),
+        years:mYears?Number(mYears[1]):2,
+        startRaw:mDate?mDate[1]:new Date(),
+        hash:"Verificado en certificado"
+      };
+    }
+    return null;
   }
-  function syncInvestorDashboard(){
+  function syncStrictInvestorDash(){
     const inv=document.getElementById("tab-inv");
     if(!inv)return;
     const existing=document.getElementById("inv-exec-dash");
-    if(!isInvestorLoggedIn()){
+    const data=extractAuthenticatedInvestor(inv);
+    if(!data){
       if(existing)existing.remove();
       return;
     }
-    const target=inv.querySelector("#inv-portal-body,#inv-content,#investor-dashboard,[data-inv-panel]") || inv;
-    const { shares, years, validStart, hash }=getInvestorData();
-    if(shares<=0){
-      if(existing)existing.remove();
-      return;
-    }
+    const { shares, years, startRaw, hash }=data;
+    const validStart=(typeof startRaw==="string" && /^\d{2}\/\d{2}\/\d{4}$/.test(startRaw))
+      ? (()=>{const [d,m,y]=startRaw.split("/").map(Number);return new Date(y,m-1,d);})()
+      : ((startRaw && typeof startRaw.toDate==="function")?startRaw.toDate():new Date(startRaw));
+    const baseDate=isNaN(validStart)?new Date():validStart;
     const capital=shares*1000;
     const quarterlyYield=capital*0.045;
     const annualYield=quarterlyYield*4;
@@ -1290,7 +1303,7 @@
     const totalAll=capital+totalHorizonYield;
     const capDeg=totalAll>0?Math.round((capital/totalAll)*360):270;
     const quarters=[1,2,3,4].map(q=>{
-      const endDt=new Date(validStart.getFullYear(), validStart.getMonth()+(q*3), validStart.getDate());
+      const endDt=new Date(baseDate.getFullYear(), baseDate.getMonth()+(q*3), baseDate.getDate());
       const payLimit=new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate()+10);
       return { q:"T"+q, close:fmtDateDMY(endDt), limit:fmtDateDMY(payLimit), amt:fmtUSD(quarterlyYield) };
     });
@@ -1318,7 +1331,7 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
           <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Plazo contratado</div>
           <div class="mt-2 text-2xl font-extrabold text-[#0A1445]">${years} años</div>
-          <div class="mt-1 text-xs text-slate-500">Inicio: ${fmtDateDMY(validStart)} • Plazos 2, 3 o 5 años</div>
+          <div class="mt-1 text-xs text-slate-500">Inicio: ${fmtDateDMY(baseDate)} • Plazos 2, 3 o 5 años</div>
         </div>
       </div>
 
@@ -1383,21 +1396,22 @@
           </div>
         </div>
       </div>`;
-    if(target.firstElementChild!==dash)target.prepend(dash);
+    if(inv.firstElementChild!==dash)inv.prepend(dash);
   }
 
-  syncInvestorDashboard();
+  syncStrictInvestorDash();
   const invEl=document.getElementById("tab-inv");
   if(invEl){
-    const obs=new MutationObserver(()=>syncInvestorDashboard());
+    const obs=new MutationObserver(()=>syncStrictInvestorDash());
     obs.observe(invEl,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});
   }
-  document.addEventListener("click",()=>setTimeout(syncInvestorDashboard,120),true);
+  document.addEventListener("click",()=>setTimeout(syncStrictInvestorDash,150),true);
 })();
 </script>
 <!-- INV_DASH_END -->
 </body>
 </html>
+
 
 
 
