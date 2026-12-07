@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function portalAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    match /rondas/prestaditos_ronda_1 {
+      allow read, write: if portalAdmin();
+
+      match /accionistas/{uid} {
+        allow get: if portalAdmin() || (request.auth != null && request.auth.uid == uid);
+        allow list, create, update, delete: if portalAdmin();
+      }
+
+      match /solicitudes_kyc/{requestId} {
+        function validKyc() {
+          let data = request.resource.data;
+          let fields = ['name', 'doc', 'email', 'phone', 'shares', 'term', 'sub', 'bank', 'account', 'submittedAt'];
+          return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+            && data.name is string && data.name.size() > 0 && data.name.size() <= 160
+            && data.doc is string && data.doc.size() > 0 && data.doc.size() <= 40
+            && data.email is string && data.email.size() <= 254 && data.email.matches('^[^@ ]+@[^@ ]+$')
+            && data.phone is string && data.phone.size() <= 32
+            && data.shares is int && data.shares >= 1 && data.shares <= 500
+            && data.term is int && data.term in [2, 3, 5]
+            && data.sub is string && data.sub.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && data.bank is string && data.bank.size() > 0 && data.bank.size() <= 80
+            && data.account is string && data.account.size() > 0 && data.account.size() <= 48
+            && data.submittedAt == request.time;
+        }
+        allow create: if validKyc();
+        allow get, list, delete: if portalAdmin();
+      }
+    }
+  }
+}
