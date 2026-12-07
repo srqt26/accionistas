@@ -1255,21 +1255,21 @@
     });
     return inputs.length>0 || loginBtns.length>0;
   }
-  function extractAuthenticatedInvestor(inv){
+  function extractInvestorRecord(inv){
     if(hasVisibleLoginControls(inv))return null;
-    const u=window.currentInvestor || window.loggedInvestor || window.activeInvestor || null;
-    if(u && Number(u.shares || u.acciones)>0){
+    const u=window.currentInvestor || window.loggedInvestor || window.activeInvestor || window.selectedInvestor || window.adminSelectedInvestor || null;
+    if(u && Number(u.shares || u.acciones || u.qty)>0){
       return {
-        shares:Number(u.shares || u.acciones),
-        years:Number(u.years || u.plazo) || 2,
+        shares:Number(u.shares || u.acciones || u.qty),
+        years:Number(u.years || u.plazo || u.termYears) || 2,
         startRaw:u.createdAt || u.fecha || u.startDate || new Date(),
         hash:u.hash || u.sha256 || "Verificado en certificado"
       };
     }
     const text=(inv.innerText||"").replace(/\s+/g," ");
-    const hasLogout=/cerrar\s*sesi|salir|certificado|sha-?256/i.test(text);
+    const hasDetails=/cerrar\s*sesi|salir|certificado|sha-?256|trimestral|accionista|folio/i.test(text);
     const mShares=text.match(/(\d+)\s*acciones/i);
-    if(hasLogout && mShares && Number(mShares[1])>0){
+    if(hasDetails && mShares && Number(mShares[1])>0){
       const mYears=text.match(/\b(2|3|5)\s*a[ñn]os\b/i);
       const mDate=text.match(/\b(\d{2}\/\d{2}\/\d{4})\b/);
       return {
@@ -1281,11 +1281,11 @@
     }
     return null;
   }
-  function syncStrictInvestorDash(){
+  function syncInvestorFromAnyEntry(){
     const inv=document.getElementById("tab-inv");
     if(!inv)return;
     const existing=document.getElementById("inv-exec-dash");
-    const data=extractAuthenticatedInvestor(inv);
+    const data=extractInvestorRecord(inv);
     if(!data){
       if(existing)existing.remove();
       return;
@@ -1399,18 +1399,19 @@
     if(inv.firstElementChild!==dash)inv.prepend(dash);
   }
 
-  syncStrictInvestorDash();
+  syncInvestorFromAnyEntry();
   const invEl=document.getElementById("tab-inv");
   if(invEl){
-    const obs=new MutationObserver(()=>syncStrictInvestorDash());
+    const obs=new MutationObserver(()=>syncInvestorFromAnyEntry());
     obs.observe(invEl,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});
   }
-  document.addEventListener("click",()=>setTimeout(syncStrictInvestorDash,150),true);
+  document.addEventListener("click",()=>setTimeout(syncInvestorFromAnyEntry,180),true);
 })();
 </script>
 <!-- INV_DASH_END -->
 </body>
 </html>
+
 
 
 
