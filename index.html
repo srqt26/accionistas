@@ -982,8 +982,94 @@
 })();
 </script>
 <!-- SIM_CLEAN_END -->
+<!-- SLIDER_FIX_START -->
+<script>
+(function(){
+  function fM(n){return"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function fI(n){return"$"+Math.round(Number(n||0)).toLocaleString("en-US");}
+  function sD(d){if(!d)return"—";const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:d;}
+  function eD(d,y){if(!d)return"";const p=String(d).split("-");return p.length===3?`${+p[0]+(+y||3)}-${p[1]}-${p[2]}`:d;}
+
+  function updateSliderView(rawShares){
+    const rng=document.getElementById("s-rng");
+    const num=document.getElementById("s-num");
+    const shIn=document.getElementById("k-shares");
+    const tmIn=document.getElementById("k-term");
+    const sbIn=document.getElementById("k-sub");
+    if(!rng)return;
+
+    const sh=Math.max(1,Math.min(500,parseInt(rawShares,10)||1));
+    const term=parseInt(tmIn&&tmIn.value?tmIn.value:"3",10)||3;
+    const cap=sh*1000;
+    const qtr=cap*0.045;
+    const sub=(sbIn&&sbIn.value)||new Date().toISOString().slice(0,10);
+    const fin=eD(sub,term);
+
+    rng.value=sh;
+    if(num)num.value=sh;
+    if(shIn)shIn.value=sh;
+
+    const capEl=document.getElementById("s-cap");
+    const infEl=document.getElementById("s-info");
+    const monEl=document.getElementById("s-mon");
+    const vgEl=document.getElementById("s-vig");
+    const plEl=document.getElementById("s-plans");
+
+    if(capEl)capEl.textContent=fI(cap);
+    if(infEl)infEl.textContent=`${sh} ${sh===1?"acción":"acciones"} • $1,000 c/u`;
+    if(monEl)monEl.textContent="+"+fM(cap*0.015)+"/mes";
+    if(vgEl)vgEl.innerHTML=`<span>Vigencia: <b class="text-[#0A1445]">${sD(sub)}</b> al <b class="text-[#0A1445]">${sD(fin)}</b></span><span>Pagos T1–T4: <b class="text-[#D91E26]">Primeros 10 días post-trimestre</b></span>`;
+
+    if(plEl){
+      plEl.innerHTML=[{y:2,m:24,q:8,pct:"36%"},{y:3,m:36,q:12,pct:"54%"},{y:5,m:60,q:20,pct:"90%"}].map(p=>{
+        const on=term===p.y;
+        return `<button type="button" data-y="${p.y}" class="s-pl text-left p-3 rounded-xl border transition ${on?"bg-[#0A1445] text-white border-[#0A1445]":"bg-white hover:bg-slate-50 text-slate-800 border-slate-200"}"><div class="text-[10px] font-extrabold uppercase ${on?"text-red-300":"text-slate-400"}">${p.y} Años (${p.m}m)</div><div class="text-sm font-extrabold mt-0.5">${fM(qtr)}</div><div class="text-[10px] ${on?"text-slate-300":"text-slate-500"}">por trimestre (4.5%)</div><div class="text-[11px] font-bold mt-1.5 pt-1 border-t ${on?"border-white/15 text-emerald-300":"border-slate-100 text-emerald-700"}">Total ${p.pct}: ${fM(qtr*p.q)}</div></button>`;
+      }).join("");
+      plEl.querySelectorAll(".s-pl").forEach(b=>{
+        b.onclick=()=>{
+          if(tmIn)tmIn.value=b.dataset.y;
+          if(typeof window.updKyc==="function")window.updKyc();
+          updateSliderView(sh);
+        };
+      });
+    }
+  }
+
+  document.addEventListener("input",function(e){
+    if(e.target&&e.target.id==="s-rng"){updateSliderView(e.target.value);}
+    else if(e.target&&e.target.id==="s-num"){updateSliderView(e.target.value);}
+    else if(e.target&&e.target.id==="k-shares"){updateSliderView(e.target.value);}
+  },true);
+
+  document.addEventListener("change",function(e){
+    if(e.target&&(e.target.id==="k-term"||e.target.id==="k-sub")){
+      const cur=(document.getElementById("s-rng")&&document.getElementById("s-rng").value)||10;
+      updateSliderView(cur);
+    }
+  },true);
+
+  document.addEventListener("click",function(e){
+    const pre=e.target&&e.target.closest?e.target.closest(".s-pre"):null;
+    if(pre){updateSliderView(pre.dataset.sh||10);return;}
+    if(e.target&&e.target.id==="s-apply"){
+      const cur=(document.getElementById("s-rng")&&document.getElementById("s-rng").value)||10;
+      updateSliderView(cur);
+      if(typeof window.updKyc==="function")window.updKyc();
+      const form=document.querySelector("#tab-kyc form");
+      if(form)form.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  },true);
+
+  setTimeout(function(){
+    const init=(document.getElementById("k-shares")&&document.getElementById("k-shares").value)||10;
+    updateSliderView(init);
+  },150);
+})();
+</script>
+<!-- SLIDER_FIX_END -->
 </body>
 </html>
+
 
 
 
