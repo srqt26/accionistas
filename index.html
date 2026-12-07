@@ -937,8 +937,54 @@
   setTimeout(paint, 350);
 })();
 </script>
+<!-- SIM_CLEAN_START -->
+<script>
+(function(){
+  const shIn=document.getElementById("k-shares"),tmIn=document.getElementById("k-term"),sbIn=document.getElementById("k-sub"),form=document.querySelector("#tab-kyc form");
+  if(!shIn||!tmIn||!sbIn||!form)return;
+  const fM=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fI=n=>"$"+Math.round(Number(n||0)).toLocaleString("en-US");
+  const sD=d=>{if(!d)return"—";const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:d;};
+  const eD=(d,y)=>{if(!d)return"";const p=String(d).split("-");return p.length===3?`${+p[0]+(+y||3)}-${p[1]}-${p[2]}`:d;};
+  let shares=Math.max(1,Math.min(500,+(shIn.value||10))),term=+(tmIn.value||3);
+  function syncUI(){
+    shares=Math.max(1,Math.min(500,+shares||1));
+    const cap=shares*1000,qtr=cap*0.045,sub=sbIn.value||new Date().toISOString().slice(0,10),fin=eD(sub,term);
+    const num=document.getElementById("s-num"),rng=document.getElementById("s-rng"),capEl=document.getElementById("s-cap"),infEl=document.getElementById("s-info"),monEl=document.getElementById("s-mon"),plEl=document.getElementById("s-plans"),vgEl=document.getElementById("s-vig");
+    if(num)num.value=shares; if(rng)rng.value=shares;
+    if(capEl)capEl.textContent=fI(cap);
+    if(infEl)infEl.textContent=`${shares} ${shares===1?"acción":"acciones"} • $1,000 c/u`;
+    if(monEl)monEl.textContent="+"+fM(cap*0.015)+"/mes";
+    if(plEl){
+      plEl.innerHTML=[{y:2,m:24,q:8,pct:"36%"},{y:3,m:36,q:12,pct:"54%"},{y:5,m:60,q:20,pct:"90%"}].map(p=>{
+        const on=term===p.y;
+        return `<button type="button" data-y="${p.y}" class="s-pl text-left p-3 rounded-xl border transition ${on?"bg-[#0A1445] text-white border-[#0A1445]":"bg-white hover:bg-slate-50 text-slate-800 border-slate-200"}"><div class="text-[10px] font-extrabold uppercase ${on?"text-red-300":"text-slate-400"}">${p.y} Años (${p.m}m)</div><div class="text-sm font-extrabold mt-0.5">${fM(qtr)}</div><div class="text-[10px] ${on?"text-slate-300":"text-slate-500"}">por trimestre (4.5%)</div><div class="text-[11px] font-bold mt-1.5 pt-1 border-t ${on?"border-white/15 text-emerald-300":"border-slate-100 text-emerald-700"}">Total ${p.pct}: ${fM(qtr*p.q)}</div></button>`;
+      }).join("");
+      plEl.querySelectorAll(".s-pl").forEach(b=>{b.onclick=()=>{term=+b.dataset.y;tmIn.value=String(term);if(typeof window.updKyc==="function")window.updKyc();syncUI();};});
+    }
+    if(vgEl)vgEl.innerHTML=`<span>Vigencia: <b class="text-[#0A1445]">${sD(sub)}</b> al <b class="text-[#0A1445]">${sD(fin)}</b></span><span>Pago T1–T4: <b class="text-[#D91E26]">Primeros 10 días post-trimestre</b></span>`;
+  }
+  document.addEventListener("input",e=>{
+    if(e.target.id==="s-num"||e.target.id==="s-rng"){shares=+e.target.value||1;shIn.value=shares;syncUI();}
+    else if(e.target.id==="k-shares"){shares=+e.target.value||1;syncUI();}
+  });
+  document.addEventListener("change",e=>{
+    if(e.target.id==="k-term"){term=+e.target.value||3;syncUI();}
+    else if(e.target.id==="k-sub"){syncUI();}
+  });
+  document.addEventListener("click",e=>{
+    const pre=e.target.closest(".s-pre");
+    if(pre){shares=+pre.dataset.sh||10;shIn.value=shares;syncUI();return;}
+    if(e.target.id==="s-apply"){shIn.value=shares;tmIn.value=String(term);if(typeof window.updKyc==="function")window.updKyc();syncUI();form.scrollIntoView({behavior:"smooth",block:"start"});return;}
+    if(e.target.id==="s-wa"){const cap=shares*1000,msg=`Simulación PRESTADITO$ (Ronda 1): ${shares} acciones (${fI(cap)} USD) a ${term} años. Rendimiento 1.5% mensual / 4.5% trimestral (${fM(cap*0.045)} USD c/trimestre, primeros 10 días tras cierre de trimestre). Total estimado en el plazo: ${fM(cap*0.045*term*4)} USD.`;window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank");}
+  });
+  syncUI();
+})();
+</script>
+<!-- SIM_CLEAN_END -->
 </body>
 </html>
+
 
 
 
