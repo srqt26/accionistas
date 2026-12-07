@@ -338,7 +338,25 @@
   };
 })();
 </script>
+<script>
+(function(){
+  const extra = [
+    {id:"INV-R1-002",name:"Inversiones Cuscatlán S.A.",doc:"0614-180590-102-3",email:"tesoreria@invcuscatlan.sv",phone:"+50370002222",bank:"BAC Credomatic",account:"200-991023-4",shares:120,sub:"2026-07-01",term:5,t:{T1:true,T2:false,T3:false,T4:false},pagos:{T1:{date:"2026-10-06",ref:"TRF-SV-8821"}}},
+    {id:"INV-R1-003",name:"Valeria Sofía Rivas",doc:"04918273-6",email:"valeria.rivas@correo.sv",phone:"+50370003333",bank:"Banco Cuscatlán",account:"105-441209-2",shares:35,sub:"2026-08-15",term:2,t:{T1:true,T2:false,T3:false,T4:false},pagos:{T1:{date:"2026-10-08",ref:"TRF-SV-9044"}}},
+    {id:"INV-R1-004",name:"Grupo San Benito Inversiones",doc:"0614-290188-104-9",email:"finanzas@gruposanbenito.sv",phone:"+50370004444",bank:"Banco Davivienda",account:"880-112045-7",shares:30,sub:"2026-09-01",term:3,t:{T1:false,T2:false,T3:false,T4:false},pagos:{}},
+    {id:"INV-R1-005",name:"Ricardo Ernesto Guzmán",doc:"02819405-1",email:"r.guzman@inversiones.sv",phone:"+50370005555",bank:"Banco Promerica",account:"502-773190-5",shares:25,sub:"2026-10-01",term:5,t:{T1:false,T2:false,T3:false,T4:false},pagos:{}}
+  ];
+  if (typeof db !== "undefined" && Array.isArray(db.shareholders)) {
+    extra.forEach(item => {
+      if (!db.shareholders.some(x => x.id === item.id)) db.shareholders.push(item);
+    });
+    if (typeof save === "function") save();
+    if (typeof renderAll === "function") renderAll();
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
