@@ -1067,40 +1067,6 @@
 })();
 </script>
 <!-- SLIDER_FIX_END -->
-<!-- EQUAL_HEIGHT_START -->
-<script>
-(function(){
-  function matchColumns(){
-    const split=document.getElementById("kyc-split-grid");
-    const left=document.getElementById("kyc-left-col");
-    const right=document.getElementById("kyc-right-col");
-    const sim=document.getElementById("kyc-sim-box");
-    const form=document.querySelector("#tab-kyc form");
-    if(!split||!left||!right||!sim||!form)return;
-
-    split.className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch mt-4";
-    left.className="lg:col-span-6 bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200 flex flex-col h-full";
-    right.className="lg:col-span-6 flex flex-col h-full";
-    form.className="space-y-4 text-sm flex-1 flex flex-col justify-between h-full";
-    sim.className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between h-full space-y-4";
-
-    left.style.minHeight="";
-    right.style.minHeight="";
-    if(window.innerWidth>=1024){
-      const h=Math.max(left.offsetHeight,right.offsetHeight);
-      if(h>0){left.style.minHeight=h+"px";right.style.minHeight=h+"px";}
-    }
-  }
-
-  setTimeout(matchColumns,120);
-  setTimeout(matchColumns,450);
-  window.addEventListener("resize",matchColumns);
-  document.addEventListener("click",e=>{
-    if(e.target&&e.target.closest&&e.target.closest("#b-kyc, #hero-btn-kyc"))setTimeout(matchColumns,120);
-  },true);
-})();
-</script>
-<!-- EQUAL_HEIGHT_END -->
 <!-- PORTAL_ENH_START -->
 <script>
 (function(){
@@ -1143,14 +1109,15 @@
 })();
 </script>
 <!-- PORTAL_ENH_END -->
-<!-- SIDE_BY_SIDE_LOCK_START -->
+<!-- FORCE_ROW_START -->
 <script>
 (function(){
-  function enforceSideBySide(){
+  function lockKycLayout(){
     const kyc=document.getElementById("tab-kyc");
-    const form=kyc?kyc.querySelector("form"):null;
+    if(!kyc)return;
+    const form=kyc.querySelector("form");
     const sim=document.getElementById("kyc-sim-box");
-    if(!kyc||!form||!sim)return;
+    if(!form||!sim)return;
 
     let grid=document.getElementById("kyc-split-grid");
     if(!grid){
@@ -1159,84 +1126,44 @@
       form.parentNode.insertBefore(grid,form);
     }
     let left=document.getElementById("kyc-left-col");
-    if(!left){
-      left=document.createElement("div");
-      left.id="kyc-left-col";
-      grid.appendChild(left);
-    }
-    let right=document.getElementById("kyc-right-col");
-    if(!right){
-      right=document.createElement("div");
-      right.id="kyc-right-col";
-      grid.appendChild(right);
-    }
-
-    if(form.parentNode!==left)left.appendChild(form);
-    if(sim.parentNode!==right)right.appendChild(sim);
-
-    kyc.classList.remove("max-w-2xl");
-    kyc.classList.add("max-w-7xl","w-full");
-    grid.className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch mt-4 w-full";
-    left.className="w-full h-full bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200 flex flex-col justify-between";
-    right.className="w-full h-full flex flex-col justify-between";
-    form.className="space-y-4 text-sm flex-1 flex flex-col justify-between h-full";
-    sim.className="w-full h-full bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4";
-
-    left.style.minHeight="";
-    right.style.minHeight="";
-    if(window.innerWidth>=1024&&!kyc.classList.contains("hidden")){
-      const h=Math.max(left.scrollHeight,right.scrollHeight);
-      if(h>0){left.style.minHeight=h+"px";right.style.minHeight=h+"px";}
-    }
-  }
-
-  setTimeout(enforceSideBySide,100);
-  setTimeout(enforceSideBySide,400);
-  window.addEventListener("resize",enforceSideBySide);
-  document.addEventListener("click",e=>{
-    if(e.target&&e.target.closest&&e.target.closest("#b-kyc,#hero-btn-kyc,.s-pl,.s-pre,#s-apply")){
-      setTimeout(enforceSideBySide,80);
-    }
-  },true);
-})();
-</script>
-<!-- SIDE_BY_SIDE_LOCK_END -->
-<!-- FORCE_ROW_START -->
-<style>
-#tab-kyc{max-width:80rem!important;width:100%!important}
-#kyc-split-grid{display:flex!important;flex-direction:column!important;gap:24px!important;align-items:stretch!important;width:100%!important;margin-top:16px!important}
-#kyc-left-col,#kyc-right-col{min-width:0!important;display:flex!important;flex-direction:column!important}
-@media (min-width:1024px){#kyc-split-grid{flex-direction:row!important;flex-wrap:nowrap!important}#kyc-left-col,#kyc-right-col{flex:0 0 calc(50% - 12px)!important;max-width:calc(50% - 12px)!important}}
-#kyc-left-col>form,#kyc-right-col>#kyc-sim-box{flex:1 1 auto!important;height:100%!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important}
-</style>
-<script>
-(function(){
-  function layoutKycRow(){
-    const kyc=document.getElementById("tab-kyc");
-    if(!kyc)return;
-    const form=kyc.querySelector("form");
-    if(!form)return;
-    let grid=document.getElementById("kyc-split-grid");
-    if(!grid){grid=document.createElement("div");grid.id="kyc-split-grid";form.parentNode.insertBefore(grid,form);}
-    let left=document.getElementById("kyc-left-col");
-    if(!left){left=document.createElement("div");left.id="kyc-left-col";left.className="bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200";grid.appendChild(left);}
+    if(!left){left=document.createElement("div");left.id="kyc-left-col";grid.appendChild(left);}
     let right=document.getElementById("kyc-right-col");
     if(!right){right=document.createElement("div");right.id="kyc-right-col";grid.appendChild(right);}
-    let sim=document.getElementById("kyc-sim-box");
-    if(!sim){sim=document.createElement("div");sim.id="kyc-sim-box";sim.className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4";sim.innerHTML=`<div class="border-b border-slate-100 pb-3"><span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-red-50 text-[#D91E26]">Simulador Ronda 1</span><h3 class="text-base font-extrabold text-[#0A1445] mt-1">Proyección de Inversión</h3></div><div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"><div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-600">¿Cuánto deseas invertir?</span><input id="s-num" type="number" min="1" max="500" value="10" class="w-20 px-2 py-1 rounded-lg bg-white border text-xs font-extrabold text-right" /></div><div class="flex items-baseline justify-between"><div id="s-cap" class="text-3xl font-extrabold text-[#0A1445]">$10,000</div><div id="s-info" class="text-xs font-bold text-[#D91E26]">10 acciones • $1,000 c/u</div></div><input id="s-rng" type="range" min="1" max="500" value="10" class="w-full accent-[#D91E26] cursor-pointer" /><div class="grid grid-cols-4 gap-2 text-xs font-bold"><button type="button" data-sh="5" class="s-pre py-1.5 rounded-xl bg-white border">$5k</button><button type="button" data-sh="10" class="s-pre py-1.5 rounded-xl bg-white border">$10k</button><button type="button" data-sh="25" class="s-pre py-1.5 rounded-xl bg-white border">$25k</button><button type="button" data-sh="50" class="s-pre py-1.5 rounded-xl bg-white border">$50k</button></div></div><div id="s-plans" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div><div class="p-3 rounded-xl bg-slate-50 border flex items-center justify-between text-xs"><span class="font-semibold text-slate-600">Mensual (1.5%)</span><span id="s-mon" class="font-extrabold text-[#0A1445]">+$150.00/mes</span></div><div id="s-vig" class="text-[11px] text-slate-600 bg-slate-50 p-3 rounded-xl border flex flex-wrap justify-between gap-2"></div><div class="flex gap-2.5"><button type="button" id="s-apply" class="flex-1 py-2.5 px-4 rounded-xl bg-[#D91E26] text-white font-extrabold text-xs sm:text-sm">Sincronizar con ficha →</button><button type="button" id="s-wa" class="py-2.5 px-4 rounded-xl bg-[#0A1445] text-white font-bold text-xs sm:text-sm">WhatsApp</button></div>`;}
+
     if(form.parentNode!==left)left.appendChild(form);
     if(sim.parentNode!==right)right.appendChild(sim);
+
+    const wide=window.innerWidth>=900;
+    kyc.style.cssText="max-width:1280px;width:100%;margin:0 auto;";
+    grid.style.cssText=wide
+      ?"display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:24px;width:100%;margin-top:16px;"
+      :"display:flex;flex-direction:column;gap:24px;width:100%;margin-top:16px;";
+    left.style.cssText=wide
+      ?"flex:1 1 50%;width:50%;min-width:0;display:flex;flex-direction:column;background:#F8FAFC;padding:24px;border-radius:16px;border:1px solid #E2E8F0;box-sizing:border-box;"
+      :"width:100%;display:flex;flex-direction:column;background:#F8FAFC;padding:20px;border-radius:16px;border:1px solid #E2E8F0;box-sizing:border-box;";
+    right.style.cssText=wide
+      ?"flex:1 1 50%;width:50%;min-width:0;display:flex;flex-direction:column;box-sizing:border-box;"
+      :"width:100%;display:flex;flex-direction:column;box-sizing:border-box;";
+    form.style.cssText="flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;height:100%;margin:0;";
+    sim.style.cssText="flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;height:100%;background:#FFFFFF;padding:24px;border-radius:16px;border:1px solid #E2E8F0;box-sizing:border-box;";
   }
-  layoutKycRow();
-  setTimeout(layoutKycRow,150);
-  setTimeout(layoutKycRow,500);
-  window.addEventListener("resize",layoutKycRow);
-  document.addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#b-kyc,#hero-btn-kyc"))setTimeout(layoutKycRow,80);},true);
+
+  lockKycLayout();
+  setTimeout(lockKycLayout,100);
+  setTimeout(lockKycLayout,400);
+  setTimeout(lockKycLayout,1000);
+  window.addEventListener("resize",lockKycLayout);
+  document.addEventListener("click",function(e){
+    if(e.target&&e.target.closest&&e.target.closest("#b-kyc,#hero-btn-kyc,.s-pl,.s-pre,#s-apply")){
+      setTimeout(lockKycLayout,50);
+    }
+  },true);
 })();
 </script>
 <!-- FORCE_ROW_END -->
 </body>
 </html>
+
 
 
 
