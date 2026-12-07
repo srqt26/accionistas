@@ -1161,8 +1161,43 @@
 })();
 </script>
 <!-- FORCE_ROW_END -->
+<!-- HOME_LOGO_ONLY_START -->
+<script>
+(function(){
+  function cleanHomeHero(){
+    const home=document.getElementById("tab-home");
+    if(!home)return;
+    const logoSrc=document.getElementById("app-logo")?.src||"";
+    home.className="rounded-3xl bg-white border border-slate-200 shadow-sm p-6 sm:p-10 flex flex-col items-center justify-center text-center min-h-[420px]";
+    if(!home.classList.contains("hidden")){
+      ["tab-adm","tab-inv","tab-kyc"].forEach(id=>{
+        const el=document.getElementById(id);
+        if(el)el.classList.add("hidden");
+      });
+    }
+    home.innerHTML=`
+      <div class="flex flex-col items-center justify-center gap-6 max-w-2xl w-full">
+        <div class="w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-white p-4 flex items-center justify-center">
+          <img src="${logoSrc}" alt="Logo PRESTADITO$" class="w-full h-full object-contain" />
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" id="home-go-kyc" class="px-6 py-2.5 rounded-full bg-[#D91E26] hover:bg-red-700 text-white text-sm font-extrabold transition shadow-sm">Suscribir acciones</button>
+          <button type="button" id="home-go-inv" class="px-6 py-2.5 rounded-full bg-[#0A1445] hover:opacity-95 text-white text-sm font-bold transition">Portal Accionista</button>
+          <button type="button" id="home-go-adm" class="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[#0A1445] text-sm font-extrabold border border-slate-200 transition">Dashboard Admin</button>
+        </div>
+      </div>`;
+    document.getElementById("home-go-kyc").onclick=()=>window.showTab&&window.showTab("kyc");
+    document.getElementById("home-go-inv").onclick=()=>window.showTab&&window.showTab("inv");
+    document.getElementById("home-go-adm").onclick=()=>window.showTab&&window.showTab("adm");
+  }
+  cleanHomeHero();
+  setTimeout(cleanHomeHero,150);
+})();
+</script>
+<!-- HOME_LOGO_ONLY_END -->
 </body>
 </html>
+
 
 
 
