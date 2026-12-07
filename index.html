@@ -1942,105 +1942,96 @@ function refreshGlass(){ try {
 <!-- INV_DIRECT_ACCESS_START -->
 <script>
 (function(){
-  function getShareholdersList(){
+  const EXTRA_006={id:"INV-R1-006",name:"Jose Sibrian",doc:"00000000-0",email:"soporte.srqt@gmail.com",phone:"+50370000000",bank:"Banco Agrícola",account:"000-000000-0",shares:10,sub:"2026-12-01",term:3,t:{T1:false,T2:false,T3:false,T4:false},pagos:{}};
+
+  function sync006(){
     try{
-      if(typeof db!=="undefined" && db && Array.isArray(db.shareholders) && db.shareholders.length)return db.shareholders;
+      if(typeof db!=="undefined" && db){
+        if(!Array.isArray(db.shareholders))db.shareholders=[];
+        if(!db.shareholders.some(x=>String(x.id||"").trim().toUpperCase()==="INV-R1-006")){
+          db.shareholders.push({...EXTRA_006});
+          try{ localStorage.setItem("p_sv_dash1",JSON.stringify(db)); }catch(_){}
+          try{ if(typeof ref!=="undefined" && ref && typeof ref.set==="function")ref.set(db,{merge:true}); }catch(_){}
+        }
+      }
     }catch(_){}
-    try{
-      const saved=JSON.parse(localStorage.getItem("p_sv_dash1")||"null");
-      if(saved && Array.isArray(saved.shareholders))return saved.shareholders;
-    }catch(_){}
-    return [];
   }
 
-  function tryInvestorLogin(e, originEl){
+  function getAllShareholders(){
+    sync006();
+    const map=new Map();
+    const add=(arr)=>{
+      if(!Array.isArray(arr))return;
+      arr.forEach(x=>{
+        if(x && x.id)map.set(String(x.id).trim().toUpperCase(),x);
+      });
+    };
+    try{ if(typeof db!=="undefined" && db)add(db.shareholders); }catch(_){}
+    try{ const s=JSON.parse(localStorage.getItem("p_sv_dash1")||"null"); if(s)add(s.shareholders); }catch(_){}
+    add([EXTRA_006]);
+    return [...map.values()];
+  }
+
+  function openInvestorPortal(s){
+    sync006();
+    if(typeof db!=="undefined" && db && Array.isArray(db.shareholders)){
+      if(!db.shareholders.some(x=>String(x.id||"").trim().toUpperCase()===String(s.id).trim().toUpperCase())){
+        db.shareholders.push(s);
+      }
+    }
+    try{ if(typeof window.showTab==="function")window.showTab("inv"); }catch(_){}
+    document.querySelectorAll("#inv-login").forEach(el=>{ el.classList.add("hidden"); el.style.display="none"; });
+    document.querySelectorAll("#inv-dash").forEach(el=>{ el.classList.remove("hidden"); el.style.display="block"; });
+    if(typeof window.renderInv==="function")window.renderInv(s.id);
+  }
+
+  function tryInvestorLogin(e,originEl){
     if(e){ e.preventDefault(); e.stopImmediatePropagation(); }
     const scope=(originEl && originEl.closest && originEl.closest("#inv-login,form,#tab-inv")) || document.getElementById("tab-inv") || document;
     const allInputs=[...scope.querySelectorAll("input")].filter(el=>el.offsetParent!==null);
-    const emailInp=allInputs.find(el=>el.type==="email" || /correo|email/i.test(el.id+el.placeholder)) || document.getElementById("f-email");
+    const emailInp=allInputs.find(el=>el.type==="email" || /correo|email/i.test((el.id||"")+(el.placeholder||""))) || document.getElementById("f-email");
     const folioInp=allInputs.find(el=>el!==emailInp) || document.getElementById("f-folio");
 
     const f=(folioInp && folioInp.value ? folioInp.value : "").trim().toUpperCase();
     const m=(emailInp && emailInp.value ? emailInp.value : "").trim().toLowerCase();
-    console.log("[INV-LOGIN] intento:", { folio: f, email: m });
 
     if(!f || !m){
       alert("Escribe el Folio y el Correo Registrado.");
       return;
     }
-    const list=getShareholdersList();
-    if(!list.length){
-      alert("Aún no hay accionistas cargados. Espera 2 segundos o recarga con Ctrl + F5.");
-      return;
-    }
+
+    const list=getAllShareholders();
     const s=list.find(x=>String(x.id||"").trim().toUpperCase()===f && String(x.email||"").trim().toLowerCase()===m);
     if(!s){
-      const sameFolio=list.find(x=>String(x.id||"").trim().toUpperCase()===f);
-      if(sameFolio){
-        alert("El folio " + f + " existe, pero el correo no coincide con el registrado.");
+      const byFolio=list.find(x=>String(x.id||"").trim().toUpperCase()===f);
+      if(byFolio){
+        alert("El folio " + f + " está registrado con otro correo (" + (byFolio.email || "sin correo") + ").");
       }else{
-        alert("No coincide el folio " + f + ". Folios cargados: " + list.map(x=>x.id).join(", "));
+        alert("Folio no encontrado: " + f + ". Disponibles: " + list.map(x=>x.id).join(", "));
       }
       return;
     }
-
-    document.querySelectorAll("#inv-login").forEach(el=>{ el.classList.add("hidden"); el.style.display="none"; });
-    document.querySelectorAll("#inv-dash").forEach(el=>{ el.classList.remove("hidden"); el.style.display=""; });
-    if(typeof window.renderInv==="function")window.renderInv(s.id);
+    openInvestorPortal(s);
   }
 
   document.addEventListener("submit",function(e){
-    const target=e.target;
-    if(target && target.closest && (target.closest("#inv-login") || target.closest("#tab-inv"))){
-      tryInvestorLogin(e, target);
-    }
+    const t=e.target;
+    if(t && t.closest && (t.closest("#inv-login") || t.closest("#tab-inv")))tryInvestorLogin(e,t);
   },true);
 
   document.addEventListener("click",function(e){
     const btn=e.target && e.target.closest && e.target.closest("#tab-inv button, #inv-login button");
-    if(btn && /ingresar|entrar|acceder|consultar/i.test((btn.textContent||"").trim())){
-      tryInvestorLogin(e, btn);
-    }
+    if(btn && /ingresar|entrar|acceder|consultar/i.test((btn.textContent||"").trim()))tryInvestorLogin(e,btn);
   },true);
+
+  setInterval(sync006,1500);
+  sync006();
 })();
 </script>
 <!-- INV_DIRECT_ACCESS_END -->
-<!-- SEED_006_FALLBACK_START -->
-<script>
-(function(){
-  function ensure006(){
-    if(typeof db==="undefined" || !db)return;
-    if(!Array.isArray(db.shareholders))db.shareholders=[];
-    if(!db.shareholders.some(x=>String(x.id||"").toUpperCase()==="INV-R1-006")){
-      db.shareholders.push({
-        id:"INV-R1-006",
-        name:"Jose Sibrian",
-        doc:"00000000-0",
-        email:"soporte.srqt@gmail.com",
-        phone:"+50370000000",
-        bank:"Banco Agrícola",
-        account:"000-000000-0",
-        shares:10,
-        sub:"2026-12-01",
-        term:3,
-        t:{T1:false,T2:false,T3:false,T4:false},
-        pagos:{}
-      });
-      try{ localStorage.setItem("p_sv_dash1",JSON.stringify(db)); }catch(_){}
-      try{ if(typeof ref!=="undefined" && ref && typeof ref.set==="function")ref.set(db,{merge:true}); }catch(_){}
-      if(typeof window.renderAll==="function")try{ window.renderAll(); }catch(_){}
-    }
-  }
-  if(document.readyState==="loading"){
-    document.addEventListener("DOMContentLoaded",function(){ setTimeout(ensure006,600); });
-  }else{
-    setTimeout(ensure006,600);
-  }
-})();
-</script>
-<!-- SEED_006_FALLBACK_END -->
 </body>
 </html>
+
 
 
 
