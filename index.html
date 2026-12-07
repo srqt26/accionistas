@@ -1470,18 +1470,25 @@
     height: auto !important;
     overflow: visible !important;
   }
-  body.printing-cert-mode > :not(#tab-inv):not(script):not(style) {
+  body.printing-cert-mode header,
+  body.printing-cert-mode nav,
+  body.printing-cert-mode #inv-exec-dash,
+  body.printing-cert-mode button,
+  body.printing-cert-mode .no-print {
     display: none !important;
   }
-  body.printing-cert-mode #tab-inv > :not(.cert-print-ancestor) {
+  body.printing-cert-mode .cert-print-hide {
     display: none !important;
   }
-  body.printing-cert-mode .cert-print-ancestor:not(.print-only-certificate) > :not(.cert-print-ancestor) {
-    display: none !important;
+  body.printing-cert-mode .cert-print-ancestor,
+  body.printing-cert-mode .print-only-certificate,
+  body.printing-cert-mode .print-only-certificate * {
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   body.printing-cert-mode .cert-print-ancestor {
     display: block !important;
-    visibility: visible !important;
     position: static !important;
     overflow: visible !important;
     transform: none !important;
@@ -1492,12 +1499,6 @@
     width: 100% !important;
     max-width: 100% !important;
   }
-  body.printing-cert-mode .print-only-certificate,
-  body.printing-cert-mode .print-only-certificate * {
-    visibility: visible !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
   body.printing-cert-mode .print-only-certificate {
     display: block !important;
     position: static !important;
@@ -1506,36 +1507,55 @@
     margin: 0 auto !important;
     background: #FFFFFF !important;
   }
-  body.printing-cert-mode button,
-  body.printing-cert-mode #inv-exec-dash,
-  body.printing-cert-mode header,
-  body.printing-cert-mode nav {
-    display: none !important;
-  }
 }
 </style>
 <script>
 (function(){
   function clearCertPrintMarks(){
     document.body.classList.remove("printing-cert-mode");
-    document.querySelectorAll(".print-only-certificate,.cert-print-ancestor").forEach(el=>{
-      el.classList.remove("print-only-certificate","cert-print-ancestor");
+    document.querySelectorAll(".print-only-certificate,.cert-print-ancestor,.cert-print-hide").forEach(el=>{
+      el.classList.remove("print-only-certificate","cert-print-ancestor","cert-print-hide");
     });
   }
 
   function findCertificateElement(){
-    const inv=document.getElementById("tab-inv") || document.body;
-    const direct=inv.querySelector("#cert-box,#certificate-box,#certificado,.certificado,.certificate");
+    const root=document.getElementById("tab-inv") || document.body;
+    const direct=root.querySelector("#cert-box,#certificate-box,#certificado,[id*='cert'],.certificado,.certificate");
     if(direct)return direct;
 
-    const candidates=[...inv.querySelectorAll("div,section,article")].filter(el=>{
-      if(el.closest && el.closest("#inv-exec-dash"))return false;
+    const candidates=[...root.querySelectorAll("div,section,article")].filter(el=>{
+      if(el.id==="inv-exec-dash" || (el.closest && el.closest("#inv-exec-dash")))return false;
       const t=(el.innerText||"").replace(/\s+/g," ");
-      return /CERTIFICADO NOMINATIVO/i.test(t) && /Prestaditos El Salvador, S\.A\. de C\.V\./i.test(t);
+      const hasCertWord=/certificado|nominativo|sha-?256|prestaditos el salvador/i.test(t);
+      const hasInvestorWord=/acciones|trimestral|ronda\s*1|folio|inv-r1/i.test(t);
+      return hasCertWord && hasInvestorWord && t.length>60 && t.length<6000;
     });
-    if(!candidates.length)return null;
-    candidates.sort((a,b)=>(a.innerText||"").length-(b.innerText||"").length);
-    return candidates[0];
+
+    if(candidates.length){
+      candidates.sort((a,b)=>(a.innerText||"").length-(b.innerText||"").length);
+      return candidates[0];
+    }
+
+    const fallback=[...root.querySelectorAll("div,section,article")].filter(el=>{
+      if(el.id==="inv-exec-dash" || (el.closest && el.closest("#inv-exec-dash")))return false;
+      return /certificado|nominativo/i.test(el.innerText||"");
+    });
+    return fallback[0] || null;
+  }
+
+  function hideSiblingsOutsideChain(target){
+    let curr=target;
+    while(curr && curr!==document.body){
+      const parent=curr.parentElement;
+      if(parent){
+        [...parent.children].forEach(sib=>{
+          if(sib!==curr && sib.tagName!=="SCRIPT" && sib.tagName!=="STYLE"){
+            sib.classList.add("cert-print-hide");
+          }
+        });
+      }
+      curr=parent;
+    }
   }
 
   function prepareCertificatePrint(){
@@ -1543,11 +1563,12 @@
     const cert=findCertificateElement();
     if(!cert)return false;
     cert.classList.add("print-only-certificate");
-    let curr=cert;
+    let curr=cert.parentElement;
     while(curr && curr!==document.body){
       curr.classList.add("cert-print-ancestor");
       curr=curr.parentElement;
     }
+    hideSiblingsOutsideChain(cert);
     document.body.classList.add("printing-cert-mode");
     return true;
   }
@@ -1576,6 +1597,7 @@
 <!-- CERT_PRINT_FIX_END -->
 </body>
 </html>
+
 
 
 
