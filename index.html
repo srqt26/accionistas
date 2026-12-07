@@ -1434,8 +1434,34 @@
 })();
 </script>
 <!-- INV_DASH_END -->
+<!-- DEDUP_INV_START -->
+<script>
+(function(){
+  function hideDuplicateInvestorMetrics(){
+    const inv=document.getElementById("tab-inv");
+    if(!inv)return;
+    const execDash=document.getElementById("inv-exec-dash");
+    const blocks=[...inv.querySelectorAll("div,section,table")];
+    blocks.forEach(el=>{
+      if(execDash && (el===execDash || execDash.contains(el) || el.contains(execDash)))return;
+      if(el.closest && el.closest("[id*='cert'],.certificado,.certificate"))return;
+      const t=(el.innerText||"").replace(/\s+/g," ").trim();
+      const isDupKpiRow=/CAPITAL SUSCRITO/i.test(t) && /RENDIMIENTO MENSUAL/i.test(t) && /TRIMESTRE \(4\.5%\)/i.test(t) && /PLAZO Y VIGENCIA/i.test(t) && t.length<450;
+      const isDupTable=(el.tagName==="TABLE") && /TRIMESTRE/i.test(t) && /MONTO \(4\.5%\)/i.test(t) && /Trimestre 1 \(T1\)/i.test(t);
+      if(isDupKpiRow || isDupTable){
+        el.style.setProperty("display","none","important");
+      }
+    });
+  }
+  hideDuplicateInvestorMetrics();
+  setTimeout(hideDuplicateInvestorMetrics,180);
+  document.addEventListener("click",()=>setTimeout(hideDuplicateInvestorMetrics,200),true);
+})();
+</script>
+<!-- DEDUP_INV_END -->
 </body>
 </html>
+
 
 
 
