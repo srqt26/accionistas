@@ -1201,8 +1201,66 @@
 })();
 </script>
 <!-- SIDE_BY_SIDE_LOCK_END -->
+<!-- FORCE_ROW_START -->
+<style>
+#kyc-split-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:stretch;width:100%;margin-top:16px}
+#kyc-left-col,#kyc-right-col{min-width:0;width:100%;height:100%;display:flex;flex-direction:column}
+#kyc-left-col>form,#kyc-right-col>#kyc-sim-box{flex:1 1 auto;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+@media (min-width:1024px){#kyc-split-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+(function(){
+  function placeSideBySide(){
+    const kyc=document.getElementById("tab-kyc");
+    if(!kyc)return;
+    kyc.style.maxWidth="80rem";
+    kyc.style.width="100%";
+
+    let grid=document.getElementById("kyc-split-grid");
+    const form=kyc.querySelector("form");
+    const sim=document.getElementById("kyc-sim-box");
+    if(!form||!sim)return;
+
+    if(!grid){
+      grid=document.createElement("div");
+      grid.id="kyc-split-grid";
+      form.parentNode.insertBefore(grid,form);
+    }
+    let left=document.getElementById("kyc-left-col");
+    if(!left){
+      left=document.createElement("div");
+      left.id="kyc-left-col";
+      left.className="bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200";
+      grid.appendChild(left);
+    }
+    let right=document.getElementById("kyc-right-col");
+    if(!right){
+      right=document.createElement("div");
+      right.id="kyc-right-col";
+      grid.appendChild(right);
+    }
+
+    if(form.parentNode!==left)left.appendChild(form);
+    if(sim.parentNode!==right)right.appendChild(sim);
+    sim.className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4";
+    form.className="space-y-4 text-sm";
+  }
+
+  placeSideBySide();
+  setTimeout(placeSideBySide,150);
+  setTimeout(placeSideBySide,500);
+  window.addEventListener("resize",placeSideBySide);
+  document.addEventListener("click",e=>{
+    if(e.target&&e.target.closest&&e.target.closest("#b-kyc,#hero-btn-kyc")){
+      setTimeout(placeSideBySide,80);
+    }
+  },true);
+})();
+</script>
+<!-- FORCE_ROW_END -->
 </body>
 </html>
+
 
 
 
