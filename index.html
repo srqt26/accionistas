@@ -122,5 +122,31 @@
     function logoutInv(){curInv=null;document.getElementById("inv-dash").classList.add("hidden");document.getElementById("inv-login").classList.remove("hidden");}
     function exportCsv(){const r=[["Folio","Nombre","Documento","Correo","Banco","Cuenta","Acciones","Plazo_Anios","Inicio_SV","Vencimiento_SV","T1","T2","T3","T4"]];db.shareholders.forEach(s=>r.push([s.id,`"${s.name}"`,s.doc,s.email,`"${s.bank}"`,s.account,s.shares,s.term||3,sv(s.sub),sv(s.end||addYears(s.sub,s.term||3)),s.t?.T1?"Pagado":"Pendiente",s.t?.T2?"Pagado":"Pendiente",s.t?.T3?"Pagado":"Pendiente",s.t?.T4?"Pagado":"Pendiente"]));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(x=>x.join(",")).join("\n")],{type:"text/csv;charset=utf-8;"}));a.download="CapTable_Prestaditos_R1.csv";a.click();}
   </script>
+<script>
+(function(){
+  const notaTrim = "Los intereses trimestrales (4.5%) se pagan dentro de los primeros 10 días posteriores al cierre de cada trimestre.";
+  function addRegla10Dias() {
+    const invLedger = document.getElementById("inv-ledger");
+    if (invLedger && !document.getElementById("regla-10-dias")) {
+      const div = document.createElement("div");
+      div.id = "regla-10-dias";
+      div.className = "px-4 py-2.5 bg-slate-50 border-t text-[11px] text-slate-600 font-medium";
+      div.textContent = notaTrim;
+      invLedger.appendChild(div);
+    }
+    const cText = document.getElementById("c-text");
+    if (cText && !cText.innerHTML.includes("primeros 10 días")) {
+      cText.innerHTML += `<span class="block mt-1.5 text-xs text-slate-600">${notaTrim}</span>`;
+    }
+    const admSum = document.getElementById("adm-summary");
+    if (admSum && !admSum.textContent.includes("primeros 10 días")) {
+      admSum.textContent += " • " + notaTrim;
+    }
+  }
+  new MutationObserver(addRegla10Dias).observe(document.body, { childList: true, subtree: true });
+  setTimeout(addRegla10Dias, 200);
+})();
+</script>
 </body>
 </html>
+
