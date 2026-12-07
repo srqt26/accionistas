@@ -1237,41 +1237,65 @@
 <!-- INV_DASH_START -->
 <script>
 (function(){
-  function fmtDateDMY(d){
-    const dt=(d instanceof Date && !isNaN(d))?d:new Date();
-    const dd=String(dt.getDate()).padStart(2,"0");
-    const mm=String(dt.getMonth()+1).padStart(2,"0");
-    return dd+"/"+mm+"/"+dt.getFullYear();
+  function fmtDateDMY(raw){
+    if(!raw)return "--/--/----";
+    if(typeof raw==="string" && /^\d{2}\/\d{2}\/\d{4}$/.test(raw.trim()))return raw.trim();
+    const dt=(raw && typeof raw.toDate==="function")?raw.toDate():new Date(raw);
+    if(isNaN(dt))return String(raw);
+    return String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0")+"/"+dt.getFullYear();
   }
   function fmtUSD(n){
     return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(Number(n)||0);
   }
-  function renderInvestorDashboardTop(){
+  function isInvestorLoggedIn(){
+    const inv=document.getElementById("tab-inv");
+    if(!inv)return false;
+    const loginCard=inv.querySelector("#inv-login,#investor-login,[data-inv-login]");
+    if(loginCard && !loginCard.classList.contains("hidden") && loginCard.offsetParent!==null)return false;
+    const dashArea=inv.querySelector("#inv-portal-body,#inv-content,#investor-dashboard,[data-inv-panel]");
+    if(dashArea)return !dashArea.classList.contains("hidden") && dashArea.offsetParent!==null;
+    const pwdInput=inv.querySelector('input[type="password"],input[placeholder*="DUI" i],input[placeholder*="Folio" i],input[placeholder*="Código" i]');
+    if(pwdInput && pwdInput.offsetParent!==null)return false;
+    return Boolean(window.currentInvestor || window.loggedInvestor);
+  }
+  function getInvestorData(){
+    const u=window.currentInvestor || window.loggedInvestor || {};
+    const shares=Number(u.shares || u.acciones || window.currentInvestorShares) || 0;
+    const years=Number(u.years || u.plazo || window.currentInvestorYears) || 2;
+    const startRaw=u.createdAt || u.fecha || u.startDate || new Date();
+    const startDt=(startRaw && typeof startRaw.toDate==="function")?startRaw.toDate():new Date(startRaw);
+    const validStart=isNaN(startDt)?new Date():startDt;
+    const hash=u.hash || u.sha256 || "Verificado en certificado";
+    return { shares, years, validStart, hash };
+  }
+  function syncInvestorDashboard(){
     const inv=document.getElementById("tab-inv");
     if(!inv)return;
     const existing=document.getElementById("inv-exec-dash");
-    if(existing){
-      if(inv.firstElementChild!==existing)inv.prepend(existing);
+    if(!isInvestorLoggedIn()){
+      if(existing)existing.remove();
       return;
     }
-
-    const shares=Number(window.currentInvestorShares || window.simShares || 5) || 5;
-    const years=Number(window.currentInvestorYears || window.simYears || 2) || 2;
+    const target=inv.querySelector("#inv-portal-body,#inv-content,#investor-dashboard,[data-inv-panel]") || inv;
+    const { shares, years, validStart, hash }=getInvestorData();
+    if(shares<=0){
+      if(existing)existing.remove();
+      return;
+    }
     const capital=shares*1000;
     const quarterlyYield=capital*0.045;
     const annualYield=quarterlyYield*4;
     const totalHorizonYield=annualYield*years;
     const participationPct=((shares/500)*100).toFixed(2);
-    const totalPct=totalHorizonYield+capital;
-    const capDeg=totalPct>0?Math.round((capital/totalPct)*360):270;
-    const startDt=new Date();
+    const totalAll=capital+totalHorizonYield;
+    const capDeg=totalAll>0?Math.round((capital/totalAll)*360):270;
     const quarters=[1,2,3,4].map(q=>{
-      const endDt=new Date(startDt.getFullYear(), startDt.getMonth()+(q*3), startDt.getDate());
+      const endDt=new Date(validStart.getFullYear(), validStart.getMonth()+(q*3), validStart.getDate());
       const payLimit=new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate()+10);
       return { q:"T"+q, close:fmtDateDMY(endDt), limit:fmtDateDMY(payLimit), amt:fmtUSD(quarterlyYield) };
     });
 
-    const dash=document.createElement("div");
+    const dash=existing || document.createElement("div");
     dash.id="inv-exec-dash";
     dash.className="mb-6 space-y-6 bg-white";
     dash.innerHTML=`
@@ -1292,9 +1316,9 @@
           <div class="mt-1 text-xs text-slate-500">4 trimestres al 4.5% sobre capital base</div>
         </div>
         <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Plazo de inversión</div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Plazo contratado</div>
           <div class="mt-2 text-2xl font-extrabold text-[#0A1445]">${years} años</div>
-          <div class="mt-1 text-xs text-slate-500">Inicio: ${fmtDateDMY(startDt)} • Plazos 2, 3 o 5 años</div>
+          <div class="mt-1 text-xs text-slate-500">Inicio: ${fmtDateDMY(validStart)} • Plazos 2, 3 o 5 años</div>
         </div>
       </div>
 
@@ -1302,13 +1326,13 @@
         <div class="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <h3 class="text-base font-extrabold text-[#0A1445]">Composición Capital vs. Rendimiento (${years}a)</h3>
-            <p class="text-xs text-slate-500 mt-1">Distribución visual del principal ($1,000/acción) y retornos proyectados.</p>
+            <p class="text-xs text-slate-500 mt-1">Principal ($1,000/acción) frente a retornos proyectados.</p>
           </div>
           <div class="my-6 flex flex-col sm:flex-row items-center justify-center gap-6">
             <div class="relative w-44 h-44 rounded-full flex items-center justify-center shrink-0" style="background:conic-gradient(#0A1445 0deg ${capDeg}deg,#D91E26 ${capDeg}deg 360deg);">
               <div class="w-28 h-28 rounded-full bg-white flex flex-col items-center justify-center text-center px-2">
                 <span class="text-[11px] font-semibold text-slate-500">Total ${years}a</span>
-                <span class="text-sm font-extrabold text-[#0A1445]">${fmtUSD(capital+totalHorizonYield)}</span>
+                <span class="text-sm font-extrabold text-[#0A1445]">${fmtUSD(totalAll)}</span>
               </div>
             </div>
             <div class="space-y-3 text-xs w-full">
@@ -1323,8 +1347,8 @@
             </div>
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Respaldo: SHA-256 + QR</span>
-            <button type="button" onclick="window.showTab&&window.showTab('kyc')" class="font-bold text-[#D91E26] hover:underline">Simular / Suscribir →</button>
+            <span class="truncate max-w-[70%]">SHA-256: ${String(hash).slice(0,18)}…</span>
+            <span>Respaldo QR activo</span>
           </div>
         </div>
 
@@ -1334,7 +1358,7 @@
               <h3 class="text-base font-extrabold text-[#0A1445]">Calendario trimestral T1–T4 (4.5% por trimestre)</h3>
               <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-[#0A1445]">Pago en primeros 10 días post-cierre</span>
             </div>
-            <p class="text-xs text-slate-500 mt-1">Fechas estimadas en formato DD/MM/AAAA a partir de la suscripción.</p>
+            <p class="text-xs text-slate-500 mt-1">Fechas calculadas en formato DD/MM/AAAA según su suscripción.</p>
           </div>
           <div class="mt-4 overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
@@ -1359,19 +1383,22 @@
           </div>
         </div>
       </div>`;
-    inv.prepend(dash);
+    if(target.firstElementChild!==dash)target.prepend(dash);
   }
 
-  renderInvestorDashboardTop();
-  setTimeout(renderInvestorDashboardTop,200);
-  document.addEventListener("click",e=>{
-    if(e.target&&e.target.closest&&e.target.closest("#b-inv,[data-tab='inv']"))setTimeout(renderInvestorDashboardTop,80);
-  },true);
+  syncInvestorDashboard();
+  const invEl=document.getElementById("tab-inv");
+  if(invEl){
+    const obs=new MutationObserver(()=>syncInvestorDashboard());
+    obs.observe(invEl,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});
+  }
+  document.addEventListener("click",()=>setTimeout(syncInvestorDashboard,120),true);
 })();
 </script>
 <!-- INV_DASH_END -->
 </body>
 </html>
+
 
 
 
