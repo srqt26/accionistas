@@ -494,8 +494,164 @@
   paintSim();
 })();
 </script>
+<script>
+(function(){
+  const kyc = document.getElementById("tab-kyc");
+  const shIn = document.getElementById("k-shares");
+  const tmIn = document.getElementById("k-term");
+  const sbIn = document.getElementById("k-sub");
+  if (!kyc || !shIn || !tmIn || !sbIn) return;
+
+  const oldBox = document.getElementById("kyc-sim-box");
+  if (oldBox) oldBox.remove();
+
+  const svDate = d => {
+    if (!d) return "—";
+    const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : d;
+  };
+  const endDate = (d, y) => {
+    if (!d) return "";
+    const p = String(d).split("-");
+    return p.length === 3 ? `${+p[0] + (+y || 3)}-${p[1]}-${p[2]}` : d;
+  };
+
+  let simShares = Math.max(1, Math.min(500, +(shIn.value || 10)));
+  let simTerm = +(tmIn.value || 3);
+
+  const box = document.createElement("div");
+  box.id = "kyc-sim-box";
+  box.className = "mb-6 rounded-3xl bg-[#070B14] text-white p-5 sm:p-7 border border-white/15 shadow-2xl relative overflow-hidden";
+  box.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wider uppercase text-amber-300">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span> Ronda 1 • El Salvador
+        </div>
+        <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+          Tu capital puede <span class="text-red-500">pagarte cada trimestre.</span>
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Acciones de <b class="text-white">$1,000 USD</b> con <b class="text-white">1.5% mensual</b> (<b class="text-white">4.5% trimestral</b> en T1–T4) pagadero en los <b class="text-amber-300">primeros 10 días</b> tras cerrar cada trimestre.
+        </p>
+        <div class="space-y-2.5 pt-1">
+          <div class="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-between">
+            <div><div class="text-[11px] font-bold text-slate-300">Rendimiento mensual (1.5%)</div><div class="text-[10px] text-slate-400">Devengo continuo</div></div>
+            <div id="g-monthly" class="text-sm font-extrabold text-amber-300">+$150.00/mes</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-between">
+            <div><div class="text-[11px] font-bold text-slate-300">Ventana de cobro T1–T4</div><div class="text-[10px] text-slate-400">Días 1 al 10 post-trimestre</div></div>
+            <div class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-red-600/90 text-white">4.5% Trim.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 p-5 sm:p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-bold text-slate-200">¿Cuánto querés invertir?</span>
+          <span class="text-[11px] text-slate-300">Mínimo $1,000 (1 acc.)</span>
+        </div>
+
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div id="g-amount" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">$10,000</div>
+          <div id="g-shares-lbl" class="text-xs font-semibold text-amber-300">10 acciones • $1,000 c/u</div>
+        </div>
+
+        <input id="g-range" type="range" min="1" max="500" value="10" class="w-full accent-red-600 cursor-pointer" />
+
+        <div class="grid grid-cols-4 gap-2 text-xs font-bold">
+          <button type="button" data-sh="5" class="g-preset py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition">$5k</button>
+          <button type="button" data-sh="10" class="g-preset py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition">$10k</button>
+          <button type="button" data-sh="25" class="g-preset py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition">$25k</button>
+          <button type="button" data-sh="50" class="g-preset py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition">$50k</button>
+        </div>
+
+        <div id="g-plans" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+        <div id="g-dates" class="text-[11px] text-slate-300 flex flex-wrap justify-between gap-2 pt-1 border-t border-white/10"></div>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" id="g-apply" class="flex-1 min-w-[170px] py-2.5 px-4 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow">Usar en mi solicitud ↓</button>
+          <button type="button" id="g-wa" class="py-2.5 px-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm transition">Compartir WhatsApp</button>
+        </div>
+      </div>
+    </div>`;
+
+  const form = kyc.querySelector("form");
+  if (form) kyc.insertBefore(box, form);
+
+  const rng = document.getElementById("g-range");
+
+  function drawSim() {
+    simShares = Math.max(1, Math.min(500, +simShares || 1));
+    rng.value = simShares;
+    const cap = simShares * 1000;
+    const monthly = cap * 0.015;
+    const qtr = cap * 0.045;
+    const sub = sbIn.value || new Date().toISOString().slice(0, 10);
+    const fin = endDate(sub, simTerm);
+
+    document.getElementById("g-amount").textContent = "$" + cap.toLocaleString();
+    document.getElementById("g-shares-lbl").textContent = `${simShares} ${simShares === 1 ? "acción" : "acciones"} • $1,000 c/u`;
+    document.getElementById("g-monthly").textContent = `+${monthly.toFixed(2)}/mes`;
+
+    const plans = [
+      { y: 2, m: 24, q: 8, pct: "36%" },
+      { y: 3, m: 36, q: 12, pct: "54%" },
+      { y: 5, m: 60, q: 20, pct: "90%" }
+    ];
+    document.getElementById("g-plans").innerHTML = plans.map(p => {
+      const active = simTerm === p.y;
+      const tot = qtr * p.q;
+      return `<button type="button" data-term="${p.y}" class="g-term-card text-left p-3 rounded-2xl border transition ${active ? "bg-red-600/30 border-amber-400 ring-2 ring-amber-400/40" : "bg-white/5 hover:bg-white/10 border-white/15"}">
+        <div class="text-[10px] font-bold uppercase ${active ? "text-amber-300" : "text-slate-300"}">Plan ${p.y} Años • ${p.m}m</div>
+        <div class="text-base font-extrabold text-white mt-0.5">${qtr.toFixed(2)} <span class="text-[10px] font-normal text-slate-300">/ trim.</span></div>
+        <div class="text-[10px] text-emerald-300 font-semibold mt-0.5">Total ${p.pct}: ${tot.toFixed(2)}</div>
+      </button>`;
+    }).join("");
+
+    document.querySelectorAll(".g-term-card").forEach(el => {
+      el.onclick = () => {
+        simTerm = +el.dataset.term;
+        tmIn.value = String(simTerm);
+        if (typeof window.updKyc === "function") window.updKyc();
+        drawSim();
+      };
+    });
+
+    document.getElementById("g-dates").innerHTML = `<span>Vigencia: <b class="text-white">${svDate(sub)}</b> al <b class="text-white">${svDate(fin)}</b></span><span>Pago T1–T4: <b class="text-amber-300">Primeros 10 días</b></span>`;
+  }
+
+  rng.addEventListener("input", () => { simShares = +rng.value; drawSim(); });
+  document.querySelectorAll(".g-preset").forEach(b => {
+    b.onclick = () => { simShares = +b.dataset.sh; drawSim(); };
+  });
+  shIn.addEventListener("input", () => { simShares = +shIn.value || 1; drawSim(); });
+  tmIn.addEventListener("change", () => { simTerm = +tmIn.value || 3; drawSim(); });
+  sbIn.addEventListener("change", drawSim);
+
+  document.getElementById("g-apply").onclick = () => {
+    shIn.value = simShares;
+    tmIn.value = String(simTerm);
+    if (typeof window.updKyc === "function") window.updKyc();
+    drawSim();
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  document.getElementById("g-wa").onclick = () => {
+    const cap = simShares * 1000;
+    const qtr = (cap * 0.045).toFixed(2);
+    const tot = (cap * 0.045 * simTerm * 4).toFixed(2);
+    const msg = `Simulación PRESTADITO$ (Ronda 1): ${simShares} acciones (${cap.toLocaleString()} USD) a ${simTerm} años. Rendimiento 1.5% mensual / 4.5% trimestral (${qtr} USD c/trimestre, pagadero en los primeros 10 días tras cierre de trimestre). Total estimado en el plazo: ${tot} USD.`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+  };
+
+  drawSim();
+})();
+</script>
 </body>
 </html>
+
 
 
 
