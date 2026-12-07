@@ -1942,8 +1942,142 @@ function refreshGlass(){ try {
 })();
 </script>
 <!-- REFRESH_GLASS_FIX_END -->
+<!-- PORTAL_CLEAN_CORE_START -->
+<script>
+(function(){
+  function getShareholders(){
+    const byId = new Map();
+    const ingest = (arr) => {
+      if(!Array.isArray(arr)) return;
+      arr.forEach(item => {
+        if(!item || !item.id) return;
+        const key = String(item.id).trim().toUpperCase();
+        if(!byId.has(key)) byId.set(key, item);
+      });
+    };
+    try { if(typeof db !== "undefined" && db) ingest(db.shareholders); } catch(_){}
+    try {
+      const saved = JSON.parse(localStorage.getItem("p_sv_dash1") || "null");
+      if(saved) ingest(saved.shareholders);
+    } catch(_){}
+    return Array.from(byId.values());
+  }
+
+  async function paintInvestorDashboard(s){
+    if(!s) return;
+    try { if(typeof curInv !== "undefined") curInv = s.id; } catch(_){}
+    try { if(typeof window.showTab === "function") window.showTab("inv"); } catch(_){}
+
+    document.querySelectorAll("#inv-login").forEach(el => {
+      el.classList.add("hidden");
+      el.style.display = "none";
+    });
+    document.querySelectorAll("#inv-dash").forEach(el => {
+      el.classList.remove("hidden");
+      el.style.display = "block";
+    });
+
+    const shares = Number(s.shares) || 0;
+    const cap = shares * 1000;
+    const tr = (cap * 0.045).toFixed(2);
+    const term = Number(s.term) || 3;
+    const sub = s.sub || new Date().toISOString().slice(0,10);
+    const fmtDate = (d) => (typeof window.sv === "function" ? window.sv(d) : d);
+    const addYears = (d, y) => {
+      if(typeof window.addY === "function") return window.addY(d, y);
+      const dt = new Date(d + "T00:00:00");
+      if(Number.isNaN(dt.getTime())) return d;
+      dt.setFullYear(dt.getFullYear() + y);
+      return dt.toISOString().slice(0,10);
+    };
+    const fin = addYears(sub, term);
+
+    const setText = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+    const setHtml = (id, val) => { const el = document.getElementById(id); if(el) el.innerHTML = val; };
+
+    setText("inv-title", s.name || s.id);
+    setText("inv-sub", `Folio: ${s.id} • Plazo: ${term} años (${fmtDate(sub)} al ${fmtDate(fin)}) • ${s.bank || "—"} (${s.account || "—"})`);
+
+    const rowsHtml = ["T1","T2","T3","T4"].map((k, i) => {
+      const p = s.pagos && s.pagos[k];
+      const ok = Boolean((s.t && s.t[k]) || p);
+      return `<tr>
+        <td class="p-3 font-bold">Trimestre ${i+1} (${k})</td>
+        <td class="p-3 font-bold text-emerald-700">${tr} USD</td>
+        <td class="p-3">${p && p.date ? fmtDate(p.date) : "—"}</td>
+        <td class="p-3 font-mono">${p && p.ref ? p.ref : "—"}</td>
+        <td class="p-3 text-right font-bold ${ok ? "text-emerald-700" : "text-amber-700"}">${ok ? "Pagado" : "Programado"}</td>
+      </tr>`;
+    }).join("");
+
+    setHtml("inv-ledger", `<table class="w-full text-left text-xs"><thead class="bg-slate-50 uppercase border-b"><tr><th class="p-3">Trimestre</th><th class="p-3">Monto (4.5%)</th><th class="p-3">Fecha</th><th class="p-3">Referencia</th><th class="p-3 text-right">Estado</th></tr></thead><tbody class="divide-y">${rowsHtml}</tbody></table><div class="px-4 py-2.5 bg-slate-50 border-t text-[11px] text-slate-600">Los intereses trimestrales (4.5%) se pagan dentro de los primeros 10 días posteriores al cierre de cada trimestre.</div>`);
+
+    setText("c-folio", s.id);
+    setHtml("c-text", `La sociedad <b>Prestaditos El Salvador, S.A. de C.V.</b> certifica que <b>${s.name || ""}</b> (${s.doc || ""}) posee <b>${shares} acciones nominativas</b> de <b>Ronda 1</b> ($1,000.00 USD c/u), rendimiento del <b>1.5% mensual</b>, liquidable trimestralmente (<b>4.5%</b> en T1–T4, dentro de los primeros 10 días post-trimestre) en <b>${s.bank || ""} (${s.account || ""})</b>.<br><span class="block mt-2 text-xs text-slate-600">Plazo: <b>${term} años</b> • Inicio: <b>${fmtDate(sub)}</b> • Vencimiento: <b>${fmtDate(fin)}</b>.</span>`);
+
+    try {
+      const payload = `${s.id}|${s.doc || ""}|${shares}|${sub}|${fin}`;
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      setText("c-hash", "SHA-256: " + hex);
+    } catch(_){}
+
+    const qrEl = document.getElementById("c-qr");
+    if(qrEl) qrEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=" + encodeURIComponent(`${location.origin}${location.pathname}?folio=${s.id}`);
+  }
+
+  function handlePortalSubmit(e){
+    const form = e.target && e.target.closest ? e.target.closest("#inv-login form") : null;
+    if(!form) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const folio = (document.getElementById("f-folio")?.value || "").trim().toUpperCase();
+    const email = (document.getElementById("f-email")?.value || "").trim().toLowerCase();
+    if(!folio || !email){
+      alert("Ingresa tu Folio y Correo Registrado.");
+      return;
+    }
+
+    const list = getShareholders();
+    const match = list.find(x =>
+      String(x.id || "").trim().toUpperCase() === folio &&
+      String(x.email || "").trim().toLowerCase() === email
+    );
+
+    if(!match){
+      alert("No coincide el folio o correo registrado.");
+      return;
+    }
+
+    paintInvestorDashboard(match);
+  }
+
+  document.addEventListener("submit", handlePortalSubmit, true);
+
+  window.renderInv = async function(id){
+    const match = getShareholders().find(x => String(x.id || "").trim().toUpperCase() === String(id || "").trim().toUpperCase());
+    if(match) await paintInvestorDashboard(match);
+  };
+
+  window.portalDiag = function(){
+    const list = getShareholders();
+    const dash = document.getElementById("inv-dash");
+    const login = document.getElementById("inv-login");
+    return {
+      count: list.length,
+      folios: list.map(x => ({ id: x.id, email: x.email })),
+      loginHidden: login ? login.classList.contains("hidden") : null,
+      dashHidden: dash ? dash.classList.contains("hidden") : null,
+      dashDisplay: dash ? getComputedStyle(dash).display : null
+    };
+  };
+})();
+</script>
+<!-- PORTAL_CLEAN_CORE_END -->
 </body>
 </html>
+
 
 
 
