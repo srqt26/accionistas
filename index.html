@@ -291,6 +291,54 @@
   };
 })();
 </script>
+<script>
+(function(){
+  const btn = document.getElementById("exec-report-btn");
+  const sheet = document.getElementById("exec-report-sheet");
+  if (!btn || !sheet || btn.dataset.projReady) return;
+  btn.dataset.projReady = "1";
+
+  const origClick = btn.onclick;
+  btn.onclick = function() {
+    if (typeof origClick === "function") origClick();
+    const list = (typeof db !== "undefined" && Array.isArray(db.shareholders)) ? db.shareholders : [];
+    const terms = [
+      { yrs: 2, qtrs: 8, pctTotal: "36%" },
+      { yrs: 3, qtrs: 12, pctTotal: "54%" },
+      { yrs: 5, qtrs: 20, pctTotal: "90%" }
+    ];
+    const projRows = terms.map(t => {
+      const grp = list.filter(s => +(s.term || 3) === t.yrs);
+      const sh = grp.reduce((a, s) => a + (+s.shares || 0), 0);
+      const cap = sh * 1000;
+      const qtrPay = cap * 0.045;
+      const totalRet = qtrPay * t.qtrs;
+      return `<tr>
+        <td class="p-2 text-xs font-bold tnavy">${t.yrs} Años (${t.qtrs} trim.)</td>
+        <td class="p-2 text-xs text-right font-semibold">${sh} acc. (${cap.toLocaleString()})</td>
+        <td class="p-2 text-xs text-right text-emerald-700 font-bold">${qtrPay.toFixed(2)}</td>
+        <td class="p-2 text-xs text-right font-extrabold tnavy">${totalRet.toFixed(2)} (${t.pctTotal})</td>
+      </tr>`;
+    }).join("");
+
+    const box = document.createElement("div");
+    box.className = "p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2";
+    box.innerHTML = `
+      <div class="text-xs font-extrabold uppercase tracking-wider tnavy">Proyección de Rendimientos por Plazo (2, 3 y 5 Años)</div>
+      <p class="text-[11px] text-slate-500">Calculado al 1.5% mensual (4.5% trimestral, liquidado en los primeros 10 días post-trimestre) sobre el capital asignado a cada plazo.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-white text-[11px] uppercase border-b">
+            <tr><th class="p-2">Horizonte</th><th class="p-2 text-right">Capital</th><th class="p-2 text-right">Trim. (4.5%)</th><th class="p-2 text-right">Retorno Total Plazo</th></tr>
+          </thead>
+          <tbody class="divide-y bg-white">${projRows}</tbody>
+        </table>
+      </div>`;
+    sheet.appendChild(box);
+  };
+})();
+</script>
 </body>
 </html>
+
 
