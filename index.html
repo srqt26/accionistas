@@ -1067,8 +1067,43 @@
 })();
 </script>
 <!-- SLIDER_FIX_END -->
+<!-- EQUAL_HEIGHT_START -->
+<script>
+(function(){
+  function matchColumns(){
+    const split=document.getElementById("kyc-split-grid");
+    const left=document.getElementById("kyc-left-col");
+    const right=document.getElementById("kyc-right-col");
+    const sim=document.getElementById("kyc-sim-box");
+    const form=document.querySelector("#tab-kyc form");
+    if(!split||!left||!right||!sim||!form)return;
+
+    split.className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch mt-4";
+    left.className="lg:col-span-6 bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200 flex flex-col h-full";
+    right.className="lg:col-span-6 flex flex-col h-full";
+    form.className="space-y-4 text-sm flex-1 flex flex-col justify-between h-full";
+    sim.className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between h-full space-y-4";
+
+    left.style.minHeight="";
+    right.style.minHeight="";
+    if(window.innerWidth>=1024){
+      const h=Math.max(left.offsetHeight,right.offsetHeight);
+      if(h>0){left.style.minHeight=h+"px";right.style.minHeight=h+"px";}
+    }
+  }
+
+  setTimeout(matchColumns,120);
+  setTimeout(matchColumns,450);
+  window.addEventListener("resize",matchColumns);
+  document.addEventListener("click",e=>{
+    if(e.target&&e.target.closest&&e.target.closest("#b-kyc, #hero-btn-kyc"))setTimeout(matchColumns,120);
+  },true);
+})();
+</script>
+<!-- EQUAL_HEIGHT_END -->
 </body>
 </html>
+
 
 
 
