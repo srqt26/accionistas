@@ -1846,8 +1846,45 @@
 })();
 </script>
 <!-- ADMIN_EXIT_BTN_END -->
+<!-- INV_LOGIN_FIX_START -->
+<script>
+(function(){
+  function ensureInvestorTabVisible(){
+    const inv=document.getElementById("tab-inv");
+    if(!inv)return;
+    inv.classList.remove("hidden");
+    inv.style.display="";
+    const inputs=[...inv.querySelectorAll("input")];
+    if(inputs.length){
+      const box=inputs[0].closest("div.rounded-2xl,div.rounded-3xl,form,section") || inputs[0].parentElement;
+      if(box){
+        box.classList.remove("hidden");
+        box.style.display="";
+      }
+    }
+  }
+
+  document.addEventListener("click",function(e){
+    const tabBtn=e.target && e.target.closest && e.target.closest("#b-inv,[data-tab='inv']");
+    if(tabBtn){
+      setTimeout(ensureInvestorTabVisible,60);
+    }
+
+    const inv=document.getElementById("tab-inv");
+    if(!inv || !e.target || !inv.contains(e.target))return;
+    const submitBtn=e.target.closest("button");
+    if(!submitBtn)return;
+    if(!/ingresar|entrar|acceder|consultar|iniciar/i.test((submitBtn.textContent||"").trim()))return;
+
+    const inputs=[...inv.querySelectorAll("input")].filter(el=>el.offsetParent!==null);
+    inputs.forEach(inp=>{ inp.value=(inp.value||"").trim(); });
+  },true);
+})();
+</script>
+<!-- INV_LOGIN_FIX_END -->
 </body>
 </html>
+
 
 
 
