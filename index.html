@@ -592,9 +592,9 @@
     const sub = sbIn.value || new Date().toISOString().slice(0, 10);
     const fin = endDate(sub, simTerm);
 
-    document.getElementById("g-amount").textContent = "$" + cap.toLocaleString();
-    document.getElementById("g-shares-lbl").textContent = `${simShares} ${simShares === 1 ? "acción" : "acciones"} • $1,000 c/u`;
-    document.getElementById("g-monthly").textContent = `+${monthly.toFixed(2)}/mes`;
+    (function(v){var e=document.getElementById("g-amount");if(e)e.textContent=v;})( "$" + cap.toLocaleString();
+    (function(v){var e=document.getElementById("g-shares-lbl");if(e)e.textContent=v;})( `${simShares} ${simShares === 1 ? "acción" : "acciones"} • $1,000 c/u`;
+    (function(v){var e=document.getElementById("g-monthly");if(e)e.textContent=v;})( `+${monthly.toFixed(2)}/mes`;
 
     const plans = [
       { y: 2, m: 24, q: 8, pct: "36%" },
@@ -694,9 +694,9 @@ function refreshGlass(){ try {
 
     if (numIn) numIn.value = sh;
     if (rng) rng.value = sh;
-    document.getElementById("g-amount").textContent = fmtInt(cap);
-    document.getElementById("g-shares-lbl").textContent = `${sh} ${sh === 1 ? "acción" : "acciones"} • $1,000 c/u • Disp. Ronda 1: ${avail}`;
-    document.getElementById("g-monthly").textContent = "+" + fmtMoney(cap * 0.015) + "/mes";
+    (function(v){var e=document.getElementById("g-amount");if(e)e.textContent=v;})( fmtInt(cap);
+    (function(v){var e=document.getElementById("g-shares-lbl");if(e)e.textContent=v;})( `${sh} ${sh === 1 ? "acción" : "acciones"} • $1,000 c/u • Disp. Ronda 1: ${avail}`;
+    (function(v){var e=document.getElementById("g-monthly");if(e)e.textContent=v;})( "+" + fmtMoney(cap * 0.015) + "/mes";
 
     const qtr = cap * 0.045;
     const plans = [
@@ -1916,8 +1916,32 @@ function refreshGlass(){ try {
 })();
 </script>
 <!-- REFRESH_GLASS_FIX_END -->
+<!-- GLASS_NULL_ID_FIX_START -->
+<script>
+(function(){
+  if(typeof window.renderInv==="function" && !window.renderInv.__portalSafe){
+    const origRenderInv=window.renderInv;
+    const wrappedRenderInv=async function(id){
+      try{
+        const res=await origRenderInv.apply(this,arguments);
+        const loginEl=document.getElementById("inv-login");
+        const dashEl=document.getElementById("inv-dash");
+        if(loginEl)loginEl.classList.add("hidden");
+        if(dashEl)dashEl.classList.remove("hidden");
+        return res;
+      }catch(err){
+        console.warn("renderInv warning:", err && err.message ? err.message : err);
+      }
+    };
+    wrappedRenderInv.__portalSafe=true;
+    window.renderInv=wrappedRenderInv;
+  }
+})();
+</script>
+<!-- GLASS_NULL_ID_FIX_END -->
 </body>
 </html>
+
 
 
 
