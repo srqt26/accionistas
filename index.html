@@ -1164,34 +1164,26 @@
 <!-- HOME_LOGO_ONLY_START -->
 <script>
 (function(){
-  function renderBigLogoHome(){
+  function mountLeftPng(){
     const home=document.getElementById("tab-home");
     if(!home)return;
-    const fallback=document.getElementById("app-logo")?.src||"";
     home.className="rounded-3xl bg-white border border-slate-200 shadow-sm min-h-[70vh] w-full overflow-hidden flex items-center justify-start p-4 sm:p-8";
     if(!home.classList.contains("hidden")){
-      ["tab-adm","tab-inv","tab-kyc"].forEach(id=>{
-        const el=document.getElementById(id);
-        if(el)el.classList.add("hidden");
-      });
+      ["tab-adm","tab-inv","tab-kyc"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add("hidden");});
     }
-    home.innerHTML=`
-      <div class="w-[70vw] max-w-[920px] h-[70vh] max-h-[680px] flex items-center justify-start overflow-hidden">
-        <img id="home-only-img" src="./Only.jpg" alt="PRESTADITO$" class="w-full h-full object-contain object-left select-none pointer-events-none" />
-      </div>`;
-    const img=document.getElementById("home-only-img");
-    if(img&&fallback){img.onerror=()=>{img.onerror=null;img.src=fallback;};}
+    home.innerHTML=`<div class="w-[70vw] max-w-[920px] h-[70vh] max-h-[680px] flex items-center justify-start overflow-hidden"><img src="./Only.png" alt="PRESTADITO$" class="w-full h-full object-contain object-left select-none pointer-events-none" /></div>`;
   }
-  renderBigLogoHome();
-  setTimeout(renderBigLogoHome,150);
-  document.addEventListener("click",e=>{
-    if(e.target&&e.target.closest&&e.target.closest("#b-home"))setTimeout(renderBigLogoHome,60);
-  },true);
+  window.refreshGlass=function(){};
+  mountLeftPng();
+  setTimeout(mountLeftPng,150);
+  document.addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#b-home"))setTimeout(mountLeftPng,60);},true);
 })();
 </script>
 <!-- HOME_LOGO_ONLY_END -->
 </body>
 </html>
+
+
 
 
 
