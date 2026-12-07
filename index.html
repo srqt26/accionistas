@@ -1953,45 +1953,52 @@ function refreshGlass(){ try {
     return [];
   }
 
-  function handleInvestorSubmit(e){
-    const form=e.target && e.target.closest ? e.target.closest("#inv-login form") : null;
-    if(!form)return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    const f=(document.getElementById("f-folio")?.value || "").trim().toUpperCase();
-    const m=(document.getElementById("f-email")?.value || "").trim().toLowerCase();
-    const list=getShareholdersList();
-
-    if(!list.length){
-      alert("Aún no hay accionistas cargados en memoria. Espera 2 segundos o recarga con Ctrl + F5.");
+  function tryInvestorLogin(e){
+    if(e){ e.preventDefault(); e.stopImmediatePropagation(); }
+    const fEl=document.getElementById("f-folio");
+    const mEl=document.getElementById("f-email");
+    const f=(fEl && fEl.value ? fEl.value : "").trim().toUpperCase();
+    const m=(mEl && mEl.value ? mEl.value : "").trim().toLowerCase();
+    if(!f || !m){
+      alert("Escribe el Folio y el Correo Registrado.");
       return;
     }
-
+    const list=getShareholdersList();
+    if(!list.length){
+      alert("Aún no hay accionistas cargados. Espera 2 segundos o recarga con Ctrl + F5.");
+      return;
+    }
     const s=list.find(x=>String(x.id||"").trim().toUpperCase()===f && String(x.email||"").trim().toLowerCase()===m);
     if(!s){
       const sameFolio=list.find(x=>String(x.id||"").trim().toUpperCase()===f);
       if(sameFolio){
-        alert("El folio " + f + " existe, pero el correo registrado no coincide con el ingresado.");
+        alert("El folio " + f + " existe, pero el correo no coincide con el registrado.");
       }else{
-        alert("No coincide el folio " + f + ". Folios disponibles: " + list.map(x=>x.id).join(", "));
+        alert("No coincide el folio " + f + ". Folios cargados: " + list.map(x=>x.id).join(", "));
       }
       return;
     }
-
     const loginBox=document.getElementById("inv-login");
     const dashBox=document.getElementById("inv-dash");
-    if(loginBox)loginBox.classList.add("hidden");
-    if(dashBox)dashBox.classList.remove("hidden");
+    if(loginBox){ loginBox.classList.add("hidden"); loginBox.style.display="none"; }
+    if(dashBox){ dashBox.classList.remove("hidden"); dashBox.style.display=""; }
     if(typeof window.renderInv==="function")window.renderInv(s.id);
   }
 
-  document.addEventListener("submit",handleInvestorSubmit,true);
+  document.addEventListener("submit",function(e){
+    if(e.target && e.target.closest && e.target.closest("#inv-login"))tryInvestorLogin(e);
+  },true);
+
+  document.addEventListener("click",function(e){
+    const btn=e.target && e.target.closest && e.target.closest("#inv-login button");
+    if(btn)tryInvestorLogin(e);
+  },true);
 })();
 </script>
 <!-- INV_DIRECT_ACCESS_END -->
 </body>
 </html>
+
 
 
 
