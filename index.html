@@ -1945,6 +1945,8 @@ function refreshGlass(){ try {
 <!-- PORTAL_CLEAN_CORE_START -->
 <script>
 (function(){
+  const EXTRA_006={id:"INV-R1-006",name:"Jose Sibrian",doc:"00000000-0",email:"soporte.srqt@gmail.com",phone:"+50370000000",bank:"Banco Agrícola",account:"000-000000-0",shares:10,sub:"2026-12-01",term:3,t:{T1:false,T2:false,T3:false,T4:false},pagos:{}};
+
   function getShareholders(){
     const byId = new Map();
     const ingest = (arr) => {
@@ -1960,11 +1962,13 @@ function refreshGlass(){ try {
       const saved = JSON.parse(localStorage.getItem("p_sv_dash1") || "null");
       if(saved) ingest(saved.shareholders);
     } catch(_){}
+    ingest([EXTRA_006]);
     return Array.from(byId.values());
   }
 
   async function paintInvestorDashboard(s){
     if(!s) return;
+    try { if(typeof db !== "undefined" && db && Array.isArray(db.shareholders) && !db.shareholders.some(x=>String(x.id||"").trim().toUpperCase()===String(s.id).trim().toUpperCase())) db.shareholders.push(s); } catch(_){}
     try { if(typeof curInv !== "undefined") curInv = s.id; } catch(_){}
     try { if(typeof window.showTab === "function") window.showTab("inv"); } catch(_){}
 
@@ -1981,7 +1985,7 @@ function refreshGlass(){ try {
     const cap = shares * 1000;
     const tr = (cap * 0.045).toFixed(2);
     const term = Number(s.term) || 3;
-    const sub = s.sub || new Date().toISOString().slice(0,10);
+    const sub = s.sub || "2026-12-01";
     const fmtDate = (d) => (typeof window.sv === "function" ? window.sv(d) : d);
     const addYears = (d, y) => {
       if(typeof window.addY === "function") return window.addY(d, y);
@@ -2026,14 +2030,15 @@ function refreshGlass(){ try {
     if(qrEl) qrEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=" + encodeURIComponent(`${location.origin}${location.pathname}?folio=${s.id}`);
   }
 
-  function handlePortalSubmit(e){
-    const form = e.target && e.target.closest ? e.target.closest("#inv-login form") : null;
-    if(!form) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
+  function handlePortalSubmit(e, originEl){
+    if(e){ e.preventDefault(); e.stopImmediatePropagation(); }
+    const scope = (originEl && originEl.closest && originEl.closest("#inv-login,form,#tab-inv")) || document.getElementById("tab-inv") || document;
+    const allInputs = [...scope.querySelectorAll("input")].filter(el => el.offsetParent !== null);
+    const emailInp = allInputs.find(el => el.type === "email" || /correo|email/i.test((el.id||"")+(el.placeholder||""))) || document.getElementById("f-email");
+    const folioInp = allInputs.find(el => el !== emailInp) || document.getElementById("f-folio");
 
-    const folio = (document.getElementById("f-folio")?.value || "").trim().toUpperCase();
-    const email = (document.getElementById("f-email")?.value || "").trim().toLowerCase();
+    const folio = (folioInp?.value || "").trim().toUpperCase();
+    const email = (emailInp?.value || "").trim().toLowerCase();
     if(!folio || !email){
       alert("Ingresa tu Folio y Correo Registrado.");
       return;
@@ -2053,30 +2058,26 @@ function refreshGlass(){ try {
     paintInvestorDashboard(match);
   }
 
-  document.addEventListener("submit", handlePortalSubmit, true);
+  document.addEventListener("submit", function(e){
+    const form = e.target && e.target.closest ? e.target.closest("#inv-login form, #tab-inv form") : null;
+    if(form) handlePortalSubmit(e, form);
+  }, true);
+
+  document.addEventListener("click", function(e){
+    const btn = e.target && e.target.closest ? e.target.closest("#inv-login button, #tab-inv button") : null;
+    if(btn && /ingresar|entrar|acceder|consultar/i.test((btn.textContent||"").trim())) handlePortalSubmit(e, btn);
+  }, true);
 
   window.renderInv = async function(id){
     const match = getShareholders().find(x => String(x.id || "").trim().toUpperCase() === String(id || "").trim().toUpperCase());
     if(match) await paintInvestorDashboard(match);
-  };
-
-  window.portalDiag = function(){
-    const list = getShareholders();
-    const dash = document.getElementById("inv-dash");
-    const login = document.getElementById("inv-login");
-    return {
-      count: list.length,
-      folios: list.map(x => ({ id: x.id, email: x.email })),
-      loginHidden: login ? login.classList.contains("hidden") : null,
-      dashHidden: dash ? dash.classList.contains("hidden") : null,
-      dashDisplay: dash ? getComputedStyle(dash).display : null
-    };
   };
 })();
 </script>
 <!-- PORTAL_CLEAN_CORE_END -->
 </body>
 </html>
+
 
 
 
