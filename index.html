@@ -1882,8 +1882,28 @@
 })();
 </script>
 <!-- INV_LOGIN_FIX_END -->
+<!-- REFRESH_GLASS_GUARD_START -->
+<script>
+(function(){
+  if(typeof window.refreshGlass==="function" && !window.refreshGlass.__guarded){
+    const origRefreshGlass=window.refreshGlass;
+    const guarded=function(){
+      try{
+        return origRefreshGlass.apply(this,arguments);
+      }catch(err){
+        if(err && /Cannot set properties of null/i.test(String(err.message||err)))return;
+        throw err;
+      }
+    };
+    guarded.__guarded=true;
+    window.refreshGlass=guarded;
+  }
+})();
+</script>
+<!-- REFRESH_GLASS_GUARD_END -->
 </body>
 </html>
+
 
 
 
