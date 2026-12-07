@@ -1942,174 +1942,32 @@ function refreshGlass(){ try {
 })();
 </script>
 <!-- REFRESH_GLASS_FIX_END -->
-<!-- PORTAL_CLEAN_CORE_START -->
+<!-- INV_SINGLE_CLEAN_START -->
 <script>
 (function(){
   const EXTRA_006={id:"INV-R1-006",name:"Jose Sibrian",doc:"00000000-0",email:"soporte.srqt@gmail.com",phone:"+50370000000",bank:"Banco Agrícola",account:"000-000000-0",shares:10,sub:"2026-12-01",term:3,t:{T1:false,T2:false,T3:false,T4:false},pagos:{}};
 
-  function getShareholders(){
-    const byId = new Map();
-    const ingest = (arr) => {
-      if(!Array.isArray(arr)) return;
-      arr.forEach(item => {
-        if(!item || !item.id) return;
-        const key = String(item.id).trim().toUpperCase();
-        if(!byId.has(key)) byId.set(key, item);
-      });
-    };
-    try { if(typeof db !== "undefined" && db) ingest(db.shareholders); } catch(_){}
-    try {
-      const saved = JSON.parse(localStorage.getItem("p_sv_dash1") || "null");
-      if(saved) ingest(saved.shareholders);
-    } catch(_){}
-    ingest([EXTRA_006]);
-    return Array.from(byId.values());
+  function allInv(){
+    const m=new Map();
+    const add=arr=>{ if(Array.isArray(arr)) arr.forEach(x=>{ if(x&&x.id) m.set(String(x.id).trim().toUpperCase(),x); }); };
+    try{ if(typeof db!=="undefined"&&db) add(db.shareholders); }catch(_){}
+    try{ const s=JSON.parse(localStorage.getItem("p_sv_dash1")||"null"); if(s) add(s.shareholders); }catch(_){}
+    add([EXTRA_006]);
+    return [...m.values()];
   }
 
-  async function paintInvestorDashboard(s){
-    if(!s) return;
-    try { if(typeof db !== "undefined" && db && Array.isArray(db.shareholders) && !db.shareholders.some(x=>String(x.id||"").trim().toUpperCase()===String(s.id).trim().toUpperCase())) db.shareholders.push(s); } catch(_){}
-    try { if(typeof curInv !== "undefined") curInv = s.id; } catch(_){}
-    try { if(typeof window.showTab === "function") window.showTab("inv"); } catch(_){}
-
-    document.querySelectorAll("#inv-login").forEach(el => {
-      el.classList.add("hidden");
-      el.style.display = "none";
-    });
-    document.querySelectorAll("#inv-dash").forEach(el => {
-      el.classList.remove("hidden");
-      el.style.display = "block";
-    });
-
-    const shares = Number(s.shares) || 0;
-    const cap = shares * 1000;
-    const tr = (cap * 0.045).toFixed(2);
-    const term = Number(s.term) || 3;
-    const sub = s.sub || "2026-12-01";
-    const fmtDate = (d) => (typeof window.sv === "function" ? window.sv(d) : d);
-    const addYears = (d, y) => {
-      if(typeof window.addY === "function") return window.addY(d, y);
-      const dt = new Date(d + "T00:00:00");
-      if(Number.isNaN(dt.getTime())) return d;
-      dt.setFullYear(dt.getFullYear() + y);
-      return dt.toISOString().slice(0,10);
-    };
-    const fin = addYears(sub, term);
-
-    const setText = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
-    const setHtml = (id, val) => { const el = document.getElementById(id); if(el) el.innerHTML = val; };
-
-    setText("inv-title", s.name || s.id);
-    setText("inv-sub", `Folio: ${s.id} • Plazo: ${term} años (${fmtDate(sub)} al ${fmtDate(fin)}) • ${s.bank || "—"} (${s.account || "—"})`);
-
-    const rowsHtml = ["T1","T2","T3","T4"].map((k, i) => {
-      const p = s.pagos && s.pagos[k];
-      const ok = Boolean((s.t && s.t[k]) || p);
-      return `<tr>
-        <td class="p-3 font-bold">Trimestre ${i+1} (${k})</td>
-        <td class="p-3 font-bold text-emerald-700">${tr} USD</td>
-        <td class="p-3">${p && p.date ? fmtDate(p.date) : "—"}</td>
-        <td class="p-3 font-mono">${p && p.ref ? p.ref : "—"}</td>
-        <td class="p-3 text-right font-bold ${ok ? "text-emerald-700" : "text-amber-700"}">${ok ? "Pagado" : "Programado"}</td>
-      </tr>`;
-    }).join("");
-
-    setHtml("inv-ledger", `<table class="w-full text-left text-xs"><thead class="bg-slate-50 uppercase border-b"><tr><th class="p-3">Trimestre</th><th class="p-3">Monto (4.5%)</th><th class="p-3">Fecha</th><th class="p-3">Referencia</th><th class="p-3 text-right">Estado</th></tr></thead><tbody class="divide-y">${rowsHtml}</tbody></table><div class="px-4 py-2.5 bg-slate-50 border-t text-[11px] text-slate-600">Los intereses trimestrales (4.5%) se pagan dentro de los primeros 10 días posteriores al cierre de cada trimestre.</div>`);
-
-    setText("c-folio", s.id);
-    setHtml("c-text", `La sociedad <b>Prestaditos El Salvador, S.A. de C.V.</b> certifica que <b>${s.name || ""}</b> (${s.doc || ""}) posee <b>${shares} acciones nominativas</b> de <b>Ronda 1</b> ($1,000.00 USD c/u), rendimiento del <b>1.5% mensual</b>, liquidable trimestralmente (<b>4.5%</b> en T1–T4, dentro de los primeros 10 días post-trimestre) en <b>${s.bank || ""} (${s.account || ""})</b>.<br><span class="block mt-2 text-xs text-slate-600">Plazo: <b>${term} años</b> • Inicio: <b>${fmtDate(sub)}</b> • Vencimiento: <b>${fmtDate(fin)}</b>.</span>`);
-
-    try {
-      const payload = `${s.id}|${s.doc || ""}|${shares}|${sub}|${fin}`;
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
-      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      setText("c-hash", "SHA-256: " + hex);
-    } catch(_){}
-
-    const qrEl = document.getElementById("c-qr");
-    if(qrEl) qrEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=" + encodeURIComponent(`${location.origin}${location.pathname}?folio=${s.id}`);
-  }
-
-  function handlePortalSubmit(e, originEl){
-    if(e){ e.preventDefault(); e.stopImmediatePropagation(); }
-    const scope = (originEl && originEl.closest && originEl.closest("#inv-login,form,#tab-inv")) || document.getElementById("tab-inv") || document;
-    const allInputs = [...scope.querySelectorAll("input")].filter(el => el.offsetParent !== null);
-    const emailInp = allInputs.find(el => el.type === "email" || /correo|email/i.test((el.id||"")+(el.placeholder||""))) || document.getElementById("f-email");
-    const folioInp = allInputs.find(el => el !== emailInp) || document.getElementById("f-folio");
-
-    const folio = (folioInp?.value || "").trim().toUpperCase();
-    const email = (emailInp?.value || "").trim().toLowerCase();
-    if(!folio || !email){
-      alert("Ingresa tu Folio y Correo Registrado.");
-      return;
-    }
-
-    const list = getShareholders();
-    const match = list.find(x =>
-      String(x.id || "").trim().toUpperCase() === folio &&
-      String(x.email || "").trim().toLowerCase() === email
-    );
-
-    if(!match){
-      alert("No coincide el folio o correo registrado.");
-      return;
-    }
-
-    paintInvestorDashboard(match);
-  }
-
-  document.addEventListener("submit", function(e){
-    const form = e.target && e.target.closest ? e.target.closest("#inv-login form, #tab-inv form") : null;
-    if(form) handlePortalSubmit(e, form);
-  }, true);
-
-  document.addEventListener("click", function(e){
-    const btn = e.target && e.target.closest ? e.target.closest("#inv-login button, #tab-inv button") : null;
-    if(btn && /ingresar|entrar|acceder|consultar/i.test((btn.textContent||"").trim())) handlePortalSubmit(e, btn);
-  }, true);
-
-  window.renderInv = async function(id){
-    const match = getShareholders().find(x => String(x.id || "").trim().toUpperCase() === String(id || "").trim().toUpperCase());
-    if(match) await paintInvestorDashboard(match);
-  };
-})();
-</script>
-<!-- PORTAL_CLEAN_CORE_END -->
-<!-- INV_TRACE_FIX_START -->
-<script>
-(function(){
-  const FALLBACK_006={id:"INV-R1-006",name:"Jose Sibrian",doc:"00000000-0",email:"soporte.srqt@gmail.com",phone:"+50370000000",bank:"Banco Agrícola",account:"000-000000-0",shares:10,sub:"2026-12-01",term:3,t:{T1:false,T2:false,T3:false,T4:false},pagos:{}};
-
-  function getPool(){
-    const map=new Map();
-    const push=(arr)=>{
-      if(!Array.isArray(arr))return;
-      arr.forEach(x=>{ if(x && x.id) map.set(String(x.id).trim().toUpperCase(), x); });
-    };
-    try{ if(typeof db!=="undefined" && db) push(db.shareholders); }catch(_){}
-    try{ const s=JSON.parse(localStorage.getItem("p_sv_dash1")||"null"); if(s) push(s.shareholders); }catch(_){}
-    push([FALLBACK_006]);
-    return [...map.values()];
-  }
-
-  function showDash(s){
-    try{ if(typeof db!=="undefined" && db && Array.isArray(db.shareholders) && !db.shareholders.some(x=>String(x.id||"").toUpperCase()===String(s.id).toUpperCase())) db.shareholders.push(s); }catch(_){}
+  async function openDash(s){
+    if(!s)return;
+    try{ if(typeof db!=="undefined"&&db&&Array.isArray(db.shareholders)&&!db.shareholders.some(x=>String(x.id||"").toUpperCase()===String(s.id).toUpperCase())) db.shareholders.push(s); }catch(_){}
     try{ if(typeof curInv!=="undefined") curInv=s.id; }catch(_){}
-    try{ if(typeof window.showTab==="function") window.showTab("inv"); }catch(_){}
+    const tabInv=document.getElementById("tab-inv");
+    if(tabInv){ tabInv.classList.remove("hidden"); tabInv.style.display="block"; }
+    const loginEl=document.getElementById("inv-login");
+    const dashEl=document.getElementById("inv-dash");
+    if(loginEl){ loginEl.classList.add("hidden"); loginEl.style.display="none"; }
+    if(dashEl){ dashEl.classList.remove("hidden"); dashEl.style.display="block"; }
 
-    document.querySelectorAll("#inv-login,[id*='inv-login']").forEach(el=>{
-      el.classList.add("hidden");
-      el.style.setProperty("display","none","important");
-    });
-    document.querySelectorAll("#inv-dash,[id*='inv-dash']").forEach(el=>{
-      el.classList.remove("hidden");
-      el.style.setProperty("display","block","important");
-    });
-
-    const cap=(Number(s.shares)||0)*1000;
-    const tr=(cap*0.045).toFixed(2);
-    const y=Number(s.term)||3;
-    const sub=s.sub||"2026-12-01";
+    const shares=Number(s.shares)||0, cap=shares*1000, tr=(cap*0.045).toFixed(2), y=Number(s.term)||3, sub=s.sub||"2026-12-01";
     const dt=new Date(sub+"T00:00:00");
     if(!Number.isNaN(dt.getTime())) dt.setFullYear(dt.getFullYear()+y);
     const fin=Number.isNaN(dt.getTime())?sub:dt.toISOString().slice(0,10);
@@ -2117,46 +1975,49 @@ function refreshGlass(){ try {
     const setT=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
     const setH=(id,v)=>{ const e=document.getElementById(id); if(e) e.innerHTML=v; };
 
-    setT("inv-title", s.name || s.id);
-    setT("inv-sub", `Folio: ${s.id} • Plazo: ${y} años (${sub} al ${fin}) • ${s.bank||"—"} (${s.account||"—"})`);
-    setH("inv-ledger", `<table class="w-full text-left text-xs"><thead class="bg-slate-50 uppercase border-b"><tr><th class="p-3">Trimestre</th><th class="p-3">Monto (4.5%)</th><th class="p-3">Fecha</th><th class="p-3">Referencia</th><th class="p-3 text-right">Estado</th></tr></thead><tbody class="divide-y">${["T1","T2","T3","T4"].map((k,i)=>{const p=s.pagos&&s.pagos[k];const ok=Boolean((s.t&&s.t[k])||p);return `<tr><td class="p-3 font-bold">Trimestre ${i+1} (${k})</td><td class="p-3 font-bold text-emerald-700">${tr} USD</td><td class="p-3">${p&&p.date?p.date:"—"}</td><td class="p-3 font-mono">${p&&p.ref?p.ref:"—"}</td><td class="p-3 text-right font-bold ${ok?"text-emerald-700":"text-amber-700"}">${ok?"Pagado":"Programado"}</td></tr>`;}).join("")}</tbody></table>`);
-    setT("c-folio", s.id);
-    setH("c-text", `La sociedad <b>Prestaditos El Salvador, S.A. de C.V.</b> certifica que <b>${s.name||""}</b> (${s.doc||""}) posee <b>${s.shares||0} acciones nominativas</b> de <b>Ronda 1</b> ($1,000.00 USD c/u) en <b>${s.bank||""} (${s.account||""})</b>.`);
+    setT("inv-title",s.name||s.id);
+    setT("inv-sub",`Folio: ${s.id} • Plazo: ${y} años (${sub} al ${fin}) • ${s.bank||"—"} (${s.account||"—"})`);
+    setH("inv-ledger",`<table class="w-full text-left text-xs"><thead class="bg-slate-50 uppercase border-b"><tr><th class="p-3">Trimestre</th><th class="p-3">Monto (4.5%)</th><th class="p-3">Fecha</th><th class="p-3">Referencia</th><th class="p-3 text-right">Estado</th></tr></thead><tbody class="divide-y">${["T1","T2","T3","T4"].map((k,i)=>{const p=s.pagos&&s.pagos[k],ok=Boolean((s.t&&s.t[k])||p);return `<tr><td class="p-3 font-bold">Trimestre ${i+1} (${k})</td><td class="p-3 font-bold text-emerald-700">${tr} USD</td><td class="p-3">${p&&p.date?p.date:"—"}</td><td class="p-3 font-mono">${p&&p.ref?p.ref:"—"}</td><td class="p-3 text-right font-bold ${ok?"text-emerald-700":"text-amber-700"}">${ok?"Pagado":"Programado"}</td></tr>`;}).join("")}</tbody></table><div class="px-4 py-2.5 bg-slate-50 border-t text-[11px] text-slate-600">Los intereses trimestrales (4.5%) se pagan dentro de los primeros 10 días posteriores al cierre de cada trimestre.</div>`);
+    setT("c-folio",s.id);
+    setH("c-text",`La sociedad <b>Prestaditos El Salvador, S.A. de C.V.</b> certifica que <b>${s.name||""}</b> (${s.doc||""}) posee <b>${shares} acciones nominativas</b> de <b>Ronda 1</b> ($1,000.00 USD c/u), rendimiento del <b>1.5% mensual</b>, liquidable trimestralmente (<b>4.5%</b> en T1–T4, dentro de los primeros 10 días post-trimestre) en <b>${s.bank||""} (${s.account||""})</b>.<br><span class="block mt-2 text-xs text-slate-600">Plazo: <b>${y} años</b> • Inicio: <b>${sub}</b> • Vencimiento: <b>${fin}</b>.</span>`);
+    try{
+      const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`${s.id}|${s.doc||""}|${shares}|${sub}|${fin}`));
+      const hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+      setT("c-hash","SHA-256: "+hex);
+    }catch(_){}
+    const qr=document.getElementById("c-qr");
+    if(qr) qr.src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data="+encodeURIComponent(`${location.origin}${location.pathname}?folio=${s.id}`);
   }
 
-  function runLogin(ev){
-    if(ev){ ev.preventDefault(); ev.stopImmediatePropagation(); }
-    const folio=(document.getElementById("f-folio")?.value||"").trim().toUpperCase();
-    const email=(document.getElementById("f-email")?.value||"").trim().toLowerCase();
-    if(!folio || !email){ alert("Falta folio o correo."); return; }
-    const pool=getPool();
-    const found=pool.find(x=>String(x.id||"").trim().toUpperCase()===folio && String(x.email||"").trim().toLowerCase()===email);
-    if(!found){
-      alert("Sin coincidencia. Folio leído: " + folio + " | Folios: " + pool.map(x=>x.id).join(", "));
-      return;
-    }
-    showDash(found);
-  }
+  window.loginInv=function(e){
+    if(e){ e.preventDefault(); e.stopPropagation(); }
+    const f=(document.getElementById("f-folio")?.value||"").trim().toUpperCase();
+    const m=(document.getElementById("f-email")?.value||"").trim().toLowerCase();
+    if(!f||!m){ alert("Ingresa tu folio y correo registrado."); return false; }
+    const s=allInv().find(x=>String(x.id||"").trim().toUpperCase()===f&&String(x.email||"").trim().toLowerCase()===m);
+    if(!s){ alert("No coincide el folio o correo registrado."); return false; }
+    openDash(s);
+    return false;
+  };
 
-  document.addEventListener("click", function(ev){
-    const b=ev.target && ev.target.closest ? ev.target.closest("button,input[type='submit']") : null;
-    if(!b) return;
-    const txt=((b.textContent||b.value||"")+"").trim();
-    if(/ingresar/i.test(txt) && b.closest("#inv-login,#tab-inv,main,body")){
-      runLogin(ev);
-    }
-  }, true);
+  window.renderInv=async function(id){
+    const s=allInv().find(x=>String(x.id||"").trim().toUpperCase()===String(id||"").trim().toUpperCase());
+    if(s) await openDash(s);
+  };
 
-  document.addEventListener("submit", function(ev){
-    if(ev.target && ev.target.closest && ev.target.closest("#inv-login,#tab-inv")){
-      runLogin(ev);
+  document.addEventListener("DOMContentLoaded",function(){
+    const form=document.querySelector("#inv-login form");
+    if(form && !form.dataset.boundClean){
+      form.dataset.boundClean="1";
+      form.addEventListener("submit",function(ev){ ev.preventDefault(); window.loginInv(ev); });
     }
-  }, true);
+  });
 })();
 </script>
-<!-- INV_TRACE_FIX_END -->
+<!-- INV_SINGLE_CLEAN_END -->
 </body>
 </html>
+
 
 
 
