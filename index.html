@@ -762,8 +762,184 @@
   setTimeout(refreshGlass, 400);
 })();
 </script>
+<script>
+(function(){
+  const kyc = document.getElementById("tab-kyc");
+  const shIn = document.getElementById("k-shares");
+  const tmIn = document.getElementById("k-term");
+  const sbIn = document.getElementById("k-sub");
+  const form = kyc ? kyc.querySelector("form") : null;
+  if (!kyc || !shIn || !tmIn || !sbIn || !form) return;
+
+  kyc.className = "hidden bg-white p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-sm w-full max-w-7xl mx-auto no-print";
+
+  let split = document.getElementById("kyc-split-grid");
+  if (!split) {
+    split = document.createElement("div");
+    split.id = "kyc-split-grid";
+    split.className = "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mt-4";
+    form.parentNode.insertBefore(split, form);
+  }
+
+  let leftCol = document.getElementById("kyc-left-col");
+  let rightCol = document.getElementById("kyc-right-col");
+  if (!leftCol) {
+    leftCol = document.createElement("div");
+    leftCol.id = "kyc-left-col";
+    leftCol.className = "lg:col-span-6 bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200";
+    split.appendChild(leftCol);
+  }
+  if (!rightCol) {
+    rightCol = document.createElement("div");
+    rightCol.id = "kyc-right-col";
+    rightCol.className = "lg:col-span-6";
+    split.appendChild(rightCol);
+  }
+  if (form.parentNode !== leftCol) leftCol.appendChild(form);
+
+  const oldBox = document.getElementById("kyc-sim-box");
+  if (oldBox) oldBox.remove();
+
+  const fmtM = n => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtI = n => "$" + Math.round(Number(n || 0)).toLocaleString("en-US");
+  const svD = d => { if (!d) return "—"; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : d; };
+  const addYd = (d, y) => { if (!d) return ""; const p = String(d).split("-"); return p.length === 3 ? `${+p[0] + (+y || 3)}-${p[1]}-${p[2]}` : d; };
+
+  const simCard = document.createElement("div");
+  simCard.id = "kyc-sim-box";
+  simCard.className = "bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4";
+  simCard.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-50 text-[#D91E26] border border-red-200">Simulador Ronda 1</span>
+        <h3 class="text-base sm:text-lg font-extrabold text-[#0A1445] mt-1">Proyección de Inversión y Rendimientos</h3>
+      </div>
+      <span class="text-xs font-semibold text-slate-500">Mín. $1,000 (1 acc.)</span>
+    </div>
+
+    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-slate-600">¿Cuánto deseas invertir?</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-semibold text-slate-500">Acciones:</span>
+          <input id="s-num" type="number" min="1" max="500" class="w-20 px-2 py-1 rounded-lg bg-white border border-slate-300 text-[#0A1445] font-extrabold text-xs text-right" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div id="s-cap" class="text-3xl sm:text-4xl font-extrabold text-[#0A1445] tracking-tight">$10,000</div>
+        <div id="s-info" class="text-xs font-bold text-[#D91E26]">10 acciones • $1,000 c/u</div>
+      </div>
+
+      <input id="s-rng" type="range" min="1" max="500" value="10" class="w-full accent-[#D91E26] cursor-pointer" />
+
+      <div class="grid grid-cols-4 gap-2 text-xs font-bold">
+        <button type="button" data-sh="5" class="s-pre py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[#0A1445] transition">$5k</button>
+        <button type="button" data-sh="10" class="s-pre py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[#0A1445] transition">$10k</button>
+        <button type="button" data-sh="25" class="s-pre py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[#0A1445] transition">$25k</button>
+        <button type="button" data-sh="50" class="s-pre py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[#0A1445] transition">$50k</button>
+      </div>
+    </div>
+
+    <div id="s-plans" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+        <span class="text-slate-600 font-semibold">Rendimiento mensual (1.5%)</span>
+        <span id="s-mon" class="font-extrabold text-[#0A1445]">+$150.00/mes</span>
+      </div>
+      <div class="p-3 rounded-xl bg-red-50/70 border border-red-200 flex items-center justify-between">
+        <span class="text-[#0A1445] font-semibold">Cobro trimestral (4.5%)</span>
+        <span class="font-extrabold text-[#D91E26]">Primeros 10 días</span>
+      </div>
+    </div>
+
+    <div id="s-vig" class="text-[11px] text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 flex flex-wrap justify-between gap-2"></div>
+
+    <div class="flex flex-wrap gap-2.5 pt-1">
+      <button type="button" id="s-apply" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-[#D91E26] hover:bg-red-700 text-white font-extrabold text-xs sm:text-sm transition shadow-sm">Sincronizar con ficha →</button>
+      <button type="button" id="s-wa" class="py-2.5 px-4 rounded-xl bg-[#0A1445] hover:opacity-95 text-white font-bold text-xs sm:text-sm transition">Enviar por WhatsApp</button>
+    </div>`;
+
+  rightCol.appendChild(simCard);
+
+  const numIn = document.getElementById("s-num");
+  const rngIn = document.getElementById("s-rng");
+
+  function paint() {
+    const sh = Math.max(1, Math.min(500, +(numIn?.value || rngIn?.value || shIn.value || 10)));
+    const term = +(tmIn.value || 3);
+    const cap = sh * 1000;
+    const qtr = cap * 0.045;
+    const sub = sbIn.value || new Date().toISOString().slice(0, 10);
+    const fin = addYd(sub, term);
+    const avail = (typeof db !== "undefined" && Array.isArray(db.shareholders))
+      ? Math.max(0, 500 - db.shareholders.reduce((a, s) => a + (+s.shares || 0), 0))
+      : 500;
+
+    if (numIn) numIn.value = sh;
+    if (rngIn) rngIn.value = sh;
+    document.getElementById("s-cap").textContent = fmtI(cap);
+    document.getElementById("s-info").textContent = `${sh} ${sh === 1 ? "acción" : "acciones"} • $1,000 c/u • Disp.: ${avail}`;
+    document.getElementById("s-mon").textContent = "+" + fmtM(cap * 0.015) + "/mes";
+
+    const plans = [
+      { y: 2, m: 24, q: 8, pct: "36%" },
+      { y: 3, m: 36, q: 12, pct: "54%" },
+      { y: 5, m: 60, q: 20, pct: "90%" }
+    ];
+    const pBox = document.getElementById("s-plans");
+    pBox.innerHTML = plans.map(p => {
+      const on = term === p.y;
+      return `<button type="button" data-y="${p.y}" class="s-pl text-left p-3 rounded-xl border transition ${on ? "bg-[#0A1445] text-white border-[#0A1445] shadow-sm" : "bg-white hover:bg-slate-50 text-slate-800 border-slate-200"}">
+        <div class="text-[10px] font-extrabold uppercase ${on ? "text-red-300" : "text-slate-400"}">${p.y} Años (${p.m}m)</div>
+        <div class="text-sm font-extrabold mt-0.5">${fmtM(qtr)}</div>
+        <div class="text-[10px] ${on ? "text-slate-300" : "text-slate-500"}">por trimestre (4.5%)</div>
+        <div class="text-[11px] font-bold mt-1.5 pt-1 border-t ${on ? "border-white/15 text-emerald-300" : "border-slate-100 text-emerald-700"}">Total ${p.pct}: ${fmtM(qtr * p.q)}</div>
+      </button>`;
+    }).join("");
+
+    pBox.querySelectorAll(".s-pl").forEach(el => {
+      el.onclick = () => {
+        tmIn.value = el.dataset.y;
+        if (typeof window.updKyc === "function") window.updKyc();
+        paint();
+      };
+    });
+
+    document.getElementById("s-vig").innerHTML = `<span>Vigencia: <b class="text-[#0A1445]">${svD(sub)}</b> al <b class="text-[#0A1445]">${svD(fin)}</b></span><span>Pagos T1–T4: <b class="text-[#D91E26]">Primeros 10 días post-trimestre</b></span>`;
+  }
+
+  numIn.addEventListener("input", () => { shIn.value = numIn.value; paint(); });
+  rngIn.addEventListener("input", () => { shIn.value = rngIn.value; paint(); });
+  shIn.addEventListener("input", paint);
+  tmIn.addEventListener("change", paint);
+  sbIn.addEventListener("change", paint);
+  document.querySelectorAll(".s-pre").forEach(b => {
+    b.onclick = () => { numIn.value = b.dataset.sh; shIn.value = b.dataset.sh; paint(); };
+  });
+
+  document.getElementById("s-apply").onclick = () => {
+    shIn.value = +(numIn.value || 10);
+    if (typeof window.updKyc === "function") window.updKyc();
+    paint();
+  };
+
+  document.getElementById("s-wa").onclick = () => {
+    const sh = Math.max(1, Math.min(500, +(numIn.value || 10)));
+    const term = +(tmIn.value || 3);
+    const cap = sh * 1000;
+    const msg = `Simulación PRESTADITO$ (Ronda 1): ${sh} acciones (${fmtI(cap)} USD) a ${term} años. Rendimiento 1.5% mensual / 4.5% trimestral (${fmtM(cap * 0.045)} USD c/trimestre, pagadero en los primeros 10 días tras cerrar cada trimestre). Total estimado en el plazo: ${fmtM(cap * 0.045 * term * 4)} USD.`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+  };
+
+  paint();
+  setTimeout(paint, 350);
+})();
+</script>
 </body>
 </html>
+
 
 
 
