@@ -1595,8 +1595,63 @@
 })();
 </script>
 <!-- CERT_PRINT_FIX_END -->
+<!-- HOME_GREETING_START -->
+<script>
+(function(){
+  let lastGreetSig="";
+  let busy=false;
+  let gObs=null;
+
+  function todayDMY(){
+    const d=new Date();
+    return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+  }
+
+  function ensureHomeGreeting(){
+    if(busy)return;
+    const home=document.getElementById("tab-home");
+    if(!home || home.classList.contains("hidden") || home.style.display==="none")return;
+    const dateStr=todayDMY();
+    if(lastGreetSig===dateStr && document.getElementById("home-welcome-banner"))return;
+
+    busy=true;
+    if(gObs)gObs.disconnect();
+    try{
+      let banner=document.getElementById("home-welcome-banner");
+      if(!banner){
+        banner=document.createElement("div");
+        banner.id="home-welcome-banner";
+        banner.style.cssText="margin-left:auto;max-width:420px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:20px;padding:24px;color:#0A1445;align-self:center;";
+      }
+      banner.innerHTML=`
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#D91E26;">Portal de Accionistas • ${dateStr}</div>
+        <h2 style="margin-top:8px;font-size:24px;font-weight:800;line-height:1.2;color:#0A1445;">Bienvenido a PRESTADITO$</h2>
+        <p style="margin-top:10px;font-size:13px;line-height:1.5;color:#475569;">Control accionario Ronda 1 (500 acciones a $1,000 USD, 1.5% mensual / 4.5% trimestral T1–T4 en los primeros 10 días post-trimestre, plazos de 2, 3 o 5 años).</p>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" onclick="window.showTab&&window.showTab('inv')" style="background:#0A1445;color:#FFFFFF;font-size:12px;font-weight:700;padding:10px 16px;border-radius:12px;border:none;cursor:pointer;">Ir a Portal Accionista</button>
+          <button type="button" onclick="window.showTab&&window.showTab('kyc')" style="background:#FFFFFF;color:#0A1445;font-size:12px;font-weight:700;padding:10px 16px;border-radius:12px;border:1px solid #CBD5E1;cursor:pointer;">Simular / Suscribir</button>
+        </div>`;
+      if(!home.contains(banner))home.appendChild(banner);
+      lastGreetSig=dateStr;
+    }finally{
+      busy=false;
+      if(gObs)gObs.observe(home,{childList:true,subtree:false});
+    }
+  }
+
+  ensureHomeGreeting();
+  const hEl=document.getElementById("tab-home");
+  if(hEl){
+    gObs=new MutationObserver(ensureHomeGreeting);
+    gObs.observe(hEl,{childList:true,subtree:false});
+  }
+  document.addEventListener("click",()=>setTimeout(ensureHomeGreeting,120),true);
+})();
+</script>
+<!-- HOME_GREETING_END -->
 </body>
 </html>
+
 
 
 
