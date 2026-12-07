@@ -1732,22 +1732,44 @@
   let busy=false;
   let aObs=null;
 
-  function exitAdminView(){
+  function lockAdminState(){
     try{
       window.adminAuthenticated=false;
       window.isAdminLoggedIn=false;
+      window.adminUnlocked=false;
       window.selectedInvestor=null;
       window.adminSelectedInvestor=null;
       window.selectedFolio=null;
+      [sessionStorage,localStorage].forEach(st=>{
+        if(!st)return;
+        Object.keys(st).forEach(k=>{
+          if(/admin|pin|auth|role|session/i.test(k))st.removeItem(k);
+        });
+      });
     }catch(_){}
+
     const adm=document.getElementById("tab-adm");
-    if(adm){
-      const loginBox=adm.querySelector("#adm-login,#admin-login,[data-admin-login]");
+    if(!adm)return;
+
+    const loginInput=adm.querySelector('input[type="password"],input[placeholder*="PIN" i],input[placeholder*="contrase" i],input[placeholder*="clave" i]');
+    if(loginInput){
+      loginInput.value="";
+      const loginBox=loginInput.closest("div.rounded-2xl,div.rounded-3xl,form,section") || loginInput.parentElement;
       if(loginBox){
         loginBox.classList.remove("hidden");
         loginBox.style.display="";
       }
+      [...adm.children].forEach(ch=>{
+        if(ch!==loginBox && !ch.contains(loginBox) && ch.tagName!=="SCRIPT" && ch.tagName!=="STYLE"){
+          ch.classList.add("hidden");
+          ch.style.display="none";
+        }
+      });
     }
+  }
+
+  function exitAdminView(){
+    lockAdminState();
     if(typeof window.showTab==="function"){
       window.showTab("home");
     }else{
@@ -1760,7 +1782,18 @@
     if(busy)return;
     const adm=document.getElementById("tab-adm");
     if(!adm)return;
-    if(document.getElementById("adm-exit-btn"))return;
+    const existing=document.getElementById("adm-exit-btn");
+    const loginInput=adm.querySelector('input[type="password"],input[placeholder*="PIN" i],input[placeholder*="contrase" i],input[placeholder*="clave" i]');
+    const isLocked=Boolean(loginInput && loginInput.offsetParent!==null);
+
+    if(isLocked){
+      if(existing)existing.style.display="none";
+      return;
+    }
+    if(existing){
+      existing.style.display="inline-flex";
+      return;
+    }
 
     busy=true;
     if(aObs)aObs.disconnect();
@@ -1809,6 +1842,7 @@
 <!-- ADMIN_EXIT_BTN_END -->
 </body>
 </html>
+
 
 
 
