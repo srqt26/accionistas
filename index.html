@@ -649,8 +649,122 @@
   drawSim();
 })();
 </script>
+<script>
+(function(){
+  const box = document.getElementById("kyc-sim-box");
+  const shIn = document.getElementById("k-shares");
+  const tmIn = document.getElementById("k-term");
+  const sbIn = document.getElementById("k-sub");
+  if (!box || !shIn || !tmIn || !sbIn) return;
+
+  const fmtMoney = n => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtInt = n => "$" + Math.round(Number(n || 0)).toLocaleString("en-US");
+  const svDate = d => { if (!d) return "—"; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : d; };
+  const endDate = (d, y) => { if (!d) return ""; const p = String(d).split("-"); return p.length === 3 ? `${+p[0] + (+y || 3)}-${p[1]}-${p[2]}` : d; };
+
+  if (!document.getElementById("g-num-input")) {
+    const lbl = document.getElementById("g-shares-lbl");
+    if (lbl && lbl.parentElement) {
+      const wrap = document.createElement("div");
+      wrap.className = "flex items-center gap-2";
+      wrap.innerHTML = `<span class="text-[11px] text-slate-300">Acciones:</span><input id="g-num-input" type="number" min="1" max="500" class="w-20 px-2 py-1 rounded-lg bg-slate-950/80 border border-white/20 text-amber-300 font-extrabold text-xs text-right" />`;
+      lbl.parentElement.appendChild(wrap);
+    }
+  }
+
+  const numIn = document.getElementById("g-num-input");
+  const rng = document.getElementById("g-range");
+
+  function getAvail() {
+    if (typeof db !== "undefined" && Array.isArray(db.shareholders)) {
+      const sold = db.shareholders.reduce((a, s) => a + (+s.shares || 0), 0);
+      return Math.max(1, 500 - sold);
+    }
+    return 500;
+  }
+
+  function refreshGlass() {
+    const avail = getAvail();
+    let sh = Math.max(1, Math.min(500, +(numIn?.value || rng?.value || shIn.value || 10)));
+    const term = +(tmIn.value || 3);
+    const cap = sh * 1000;
+    const sub = sbIn.value || new Date().toISOString().slice(0, 10);
+    const fin = endDate(sub, term);
+
+    if (numIn) numIn.value = sh;
+    if (rng) rng.value = sh;
+    document.getElementById("g-amount").textContent = fmtInt(cap);
+    document.getElementById("g-shares-lbl").textContent = `${sh} ${sh === 1 ? "acción" : "acciones"} • $1,000 c/u • Disp. Ronda 1: ${avail}`;
+    document.getElementById("g-monthly").textContent = "+" + fmtMoney(cap * 0.015) + "/mes";
+
+    const qtr = cap * 0.045;
+    const plans = [
+      { y: 2, m: 24, q: 8, pct: "36%" },
+      { y: 3, m: 36, q: 12, pct: "54%" },
+      { y: 5, m: 60, q: 20, pct: "90%" }
+    ];
+    const plansBox = document.getElementById("g-plans");
+    if (plansBox) {
+      plansBox.innerHTML = plans.map(p => {
+        const active = term === p.y;
+        const tot = qtr * p.q;
+        return `<button type="button" data-term="${p.y}" class="g-term-card text-left p-3 rounded-2xl border transition ${active ? "bg-red-600/30 border-amber-400 ring-2 ring-amber-400/40" : "bg-white/5 hover:bg-white/10 border-white/15"}">
+          <div class="text-[10px] font-bold uppercase tracking-wide ${active ? "text-amber-300" : "text-slate-300"}">Plan ${p.y} Años • ${p.m}m</div>
+          <div class="text-sm sm:text-base font-extrabold text-white mt-1 leading-tight">${fmtMoney(qtr)}</div>
+          <div class="text-[10px] text-slate-300">por trimestre (4.5%)</div>
+          <div class="text-[11px] text-emerald-300 font-bold mt-1.5 pt-1 border-t border-white/10">Total ${p.pct}: ${fmtMoney(tot)}</div>
+        </button>`;
+      }).join("");
+      plansBox.querySelectorAll(".g-term-card").forEach(el => {
+        el.onclick = () => {
+          tmIn.value = el.dataset.term;
+          if (typeof window.updKyc === "function") window.updKyc();
+          refreshGlass();
+        };
+      });
+    }
+
+    const datesBox = document.getElementById("g-dates");
+    if (datesBox) {
+      datesBox.innerHTML = `<span>Vigencia: <b class="text-white">${svDate(sub)}</b> al <b class="text-white">${svDate(fin)}</b></span><span>Pago T1–T4: <b class="text-amber-300">Primeros 10 días</b></span>`;
+    }
+  }
+
+  if (numIn) numIn.addEventListener("input", () => { shIn.value = numIn.value; refreshGlass(); });
+  if (rng) rng.addEventListener("input", () => { shIn.value = rng.value; refreshGlass(); });
+  shIn.addEventListener("input", refreshGlass);
+  tmIn.addEventListener("change", refreshGlass);
+  sbIn.addEventListener("change", refreshGlass);
+
+  const applyBtn = document.getElementById("g-apply");
+  if (applyBtn) {
+    applyBtn.onclick = () => {
+      shIn.value = +(numIn?.value || rng?.value || shIn.value || 10);
+      if (typeof window.updKyc === "function") window.updKyc();
+      refreshGlass();
+      const form = document.querySelector("#tab-kyc form");
+      if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  }
+
+  const waBtn = document.getElementById("g-wa");
+  if (waBtn) {
+    waBtn.onclick = () => {
+      const sh = Math.max(1, Math.min(500, +(numIn?.value || shIn.value || 10)));
+      const term = +(tmIn.value || 3);
+      const cap = sh * 1000;
+      const msg = `Simulación PRESTADITO$ (Ronda 1): ${sh} acciones (${fmtInt(cap)} USD) a ${term} años. Rendimiento 1.5% mensual / 4.5% trimestral (${fmtMoney(cap * 0.045)} USD c/trimestre, pagadero en los primeros 10 días tras cierre de trimestre). Total estimado en el plazo: ${fmtMoney(cap * 0.045 * term * 4)} USD.`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+  }
+
+  refreshGlass();
+  setTimeout(refreshGlass, 400);
+})();
+</script>
 </body>
 </html>
+
 
 
 
