@@ -164,7 +164,25 @@ window.openAdmin = function() {
   if (typeof window.renderAdm === "function") window.renderAdm();
 };
 </script>
+<script>
+window.openAdmin = function() {
+  const pin = prompt("Ingresa el PIN de Administración:");
+  const correctPin = (window.db && window.db.adminPin) ? String(window.db.adminPin) : "2026";
+  if (pin === null) return;
+  if (pin.trim() !== correctPin) return alert("PIN incorrecto.");
+  if (typeof window.showTab === "function") {
+    window.showTab("adm");
+  } else {
+    ["tab-inv","tab-kyc","tab-adm"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", id !== "tab-adm");
+    });
+  }
+  if (typeof window.renderAdm === "function") window.renderAdm();
+};
+</script>
 </body>
 </html>
+
 
 
