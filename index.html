@@ -1731,22 +1731,57 @@
 (function(){
   let busy=false;
   let aObs=null;
+  window.__admLocked=false;
+
+  function getSavedAdminPin(){
+    try{
+      const rawDb=JSON.parse(localStorage.getItem("p_sv_dash1")||"null");
+      if(rawDb && rawDb.pin)return String(rawDb.pin);
+    }catch(_){}
+    return "2026";
+  }
+
+  function verifyAdminReentry(){
+    if(!window.__admLocked)return true;
+    const entered=prompt("PIN:");
+    if(entered===null)return false;
+    if(String(entered).trim()!==getSavedAdminPin()){
+      alert("PIN incorrecto");
+      return false;
+    }
+    window.__admLocked=false;
+    return true;
+  }
+
+  if(typeof window.showTab==="function" && !window.showTab.__wrappedAdmLock){
+    const origShowTab=window.showTab;
+    const wrapped=function(t){
+      if(t==="adm" && !verifyAdminReentry())return;
+      return origShowTab.apply(this,arguments);
+    };
+    wrapped.__wrappedAdmLock=true;
+    window.showTab=wrapped;
+  }
+
+  document.addEventListener("click",function(e){
+    const trigger=e.target && e.target.closest && e.target.closest("#b-adm,#hero-btn-adm,[data-tab='adm']");
+    if(trigger && window.__admLocked){
+      if(!verifyAdminReentry()){
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }
+  },true);
 
   function exitAdminView(){
+    window.__admLocked=true;
     try{
-      if(typeof unlocked!=="undefined")unlocked=false;
       window.adminAuthenticated=false;
       window.isAdminLoggedIn=false;
       window.adminUnlocked=false;
       window.selectedInvestor=null;
       window.adminSelectedInvestor=null;
       window.selectedFolio=null;
-      [sessionStorage,localStorage].forEach(st=>{
-        if(!st)return;
-        Object.keys(st).forEach(k=>{
-          if(/admin|pin|auth|role|session/i.test(k))st.removeItem(k);
-        });
-      });
     }catch(_){}
     if(typeof window.showTab==="function"){
       window.showTab("home");
@@ -1761,12 +1796,6 @@
     const adm=document.getElementById("tab-adm");
     if(!adm)return;
     const existing=document.getElementById("adm-exit-btn");
-    const isUnlocked=(typeof unlocked!=="undefined")?Boolean(unlocked):true;
-
-    if(!isUnlocked){
-      if(existing)existing.style.display="none";
-      return;
-    }
     if(existing){
       existing.style.display="inline-flex";
       return;
@@ -1819,6 +1848,7 @@
 <!-- ADMIN_EXIT_BTN_END -->
 </body>
 </html>
+
 
 
 
