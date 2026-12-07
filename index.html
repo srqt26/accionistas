@@ -234,5 +234,63 @@
     function exportCsv(){const r=[["Folio","Nombre","Acciones","Plazo","Inicio","Vencimiento","T1","T2","T3","T4"]];db.shareholders.forEach(s=>r.push([s.id,`"${s.name}"`,s.shares,(s.term||3)+"a",sv(s.sub),sv(addY(s.sub,s.term||3)),s.t?.T1?"Pagado":"Pendiente",s.t?.T2?"Pagado":"Pendiente",s.t?.T3?"Pagado":"Pendiente",s.t?.T4?"Pagado":"Pendiente"]));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(x=>x.join(",")).join("\n")],{type:"text/csv;charset=utf-8;"}));a.download="Prestaditos_Ronda1.csv";a.click();}
     renderAll();
   </script>
+<script>
+(function(){
+  const adm = document.getElementById("tab-adm");
+  if (!adm || document.getElementById("exec-report-btn")) return;
+  const hdrBtns = adm.querySelector(".flex.flex-wrap.gap-2");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "exec-report-btn";
+  btn.className = "px-3.5 py-2 rounded-xl navy text-white text-xs font-bold hover:opacity-95";
+  btn.textContent = "Reporte Ejecutivo";
+  if (hdrBtns) hdrBtns.appendChild(btn);
+
+  const modal = document.createElement("div");
+  modal.id = "exec-report-modal";
+  modal.className = "hidden fixed inset-0 z-50 bg-slate-900/60 p-4 overflow-y-auto";
+  modal.innerHTML = `<div id="exec-report-sheet" class="max-w-4xl mx-auto bg-white rounded-2xl border-2 border-slate-900 p-6 sm:p-8 shadow-xl space-y-5"></div>`;
+  document.body.appendChild(modal);
+
+  btn.onclick = function() {
+    const list = (typeof db !== "undefined" && Array.isArray(db.shareholders)) ? db.shareholders : [];
+    const sold = list.reduce((a, s) => a + (+s.shares || 0), 0);
+    const cap = sold * 1000;
+    const pct = ((cap / 500000) * 100).toFixed(1);
+    const fechaCorte = new Date().toLocaleDateString("es-SV");
+    const rowsHtml = list.map(s => {
+      const c = (+s.shares || 0) * 1000;
+      const y = s.term || 3;
+      const p = String(s.sub || "2026-07-01").split("-");
+      const fin = p.length === 3 ? `${p[2]}/${p[1]}/${+p[0] + y}` : "—";
+      const ini = p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : "—";
+      return `<tr><td class="p-2 font-mono text-xs font-bold tred">${s.id}</td><td class="p-2 text-xs font-bold tnavy">${s.name}</td><td class="p-2 text-xs text-center">${y}a (${ini}–${fin})</td><td class="p-2 text-xs text-right font-bold">${s.shares} (${c.toLocaleString()})</td><td class="p-2 text-xs text-right font-bold text-emerald-700">${(c*0.045).toFixed(2)}</td></tr>`;
+    }).join("");
+
+    document.getElementById("exec-report-sheet").innerHTML = `
+      <div class="flex flex-wrap justify-between items-start border-b pb-4 gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider tred">Business Executive Report • Ronda 1</div>
+          <h2 class="text-xl font-extrabold tnavy">Prestaditos El Salvador, S.A. de C.V.</h2>
+          <p class="text-xs text-slate-500">Fecha de corte: ${fechaCorte} • Rendimiento 1.5% mensual / 4.5% trimestral (primeros 10 días post-trimestre)</p>
+        </div>
+        <div class="flex gap-2 print:hidden">
+          <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-lg navy text-white text-xs font-bold">Imprimir / PDF</button>
+          <button type="button" onclick="document.getElementById('exec-report-modal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg border text-xs font-bold">Cerrar</button>
+        </div>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">Resumen de colocación de la Ronda 1 (500 acciones a $1,000.00 USD c/u): se encuentran suscritas <b>${sold} acciones</b> por un capital de <b>${cap.toLocaleString()}.00 USD</b> (<b>${pct}%</b> de la meta de $500,000.00 USD), con un compromiso trimestral del 4.5% de <b>${(cap*0.045).toFixed(2)} USD</b> pagadero dentro de los primeros 10 días posteriores al cierre de cada trimestre.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-[10px] font-bold text-slate-400 uppercase">Capital</div><div class="text-base font-extrabold tnavy">${cap.toLocaleString()}</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-[10px] font-bold text-slate-400 uppercase">Acciones</div><div class="text-base font-extrabold tnavy">${sold} / 500</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-[10px] font-bold text-slate-400 uppercase">Mensual 1.5%</div><div class="text-base font-extrabold tnavy">${(cap*0.015).toFixed(2)}</div></div>
+        <div class="p-3 rounded-xl navy text-white"><div class="text-[10px] font-bold text-red-300 uppercase">Trim. 4.5%</div><div class="text-base font-extrabold">${(cap*0.045).toFixed(2)}</div></div>
+      </div>
+      <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead class="bg-slate-100 text-[11px] uppercase"><tr><th class="p-2">Folio</th><th class="p-2">Accionista</th><th class="p-2 text-center">Plazo / Vigencia</th><th class="p-2 text-right">Acciones</th><th class="p-2 text-right">Trim. 4.5%</th></tr></thead><tbody class="divide-y">${rowsHtml}</tbody></table></div>`;
+    modal.classList.remove("hidden");
+  };
+})();
+</script>
 </body>
 </html>
+
