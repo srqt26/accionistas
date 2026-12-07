@@ -9,6 +9,12 @@ const calendarioPagos = (() => {
     timeZone:"America/El_Salvador", year:"numeric", month:"2-digit", day:"2-digit"
   });
   const dollars = new Intl.NumberFormat("en-US", {style:"currency", currency:"USD"});
+  const isrRate = 5;
+
+  function dividend(grossCents) {
+    const withheldCents = Math.round(grossCents * isrRate / 100);
+    return {grossCents, withheldCents, netCents:grossCents - withheldCents};
+  }
 
   function parse(value) {
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
@@ -62,15 +68,28 @@ const calendarioPagos = (() => {
       const historical = index < 4 && (investor.t?.[oldKey] || investor.pagos?.[oldKey]);
       const payment = investor.pagos?.[period.id];
       const paid = !!(investor.t?.[period.id] || payment || historical);
+      const recordedCents = payment?.cents ?? (historical ? Number(investor.shares) * 4500 : period.cents);
+      const breakdown = !paid ? dividend(period.cents) : {
+        grossCents:recordedCents,
+        withheldCents:payment?.withheldCents ?? null,
+        netCents:payment?.netCents ?? recordedCents
+      };
       return {
         ...period, oldKey, historical:!!historical, paid, payment:payment || (historical ? investor.pagos?.[oldKey] : null),
-        recordedCents:payment?.cents ?? (historical ? Number(investor.shares) * 4500 : period.cents)
+        ...breakdown
       };
     });
   }
 
   return {
-    newTerms, schedule, ledger, validDate:value=>Number.isFinite(parse(value)),
+    newTerms, schedule, ledger, dividend, isrRate, validDate:value=>Number.isFinite(parse(value)),
+    firstMonth(startValue) {
+      const start = parse(startValue);
+      if (!Number.isFinite(start)) return null;
+      const first = new Date(start);
+      const total = new Date(date(first.getUTCFullYear(), first.getUTCMonth()+1, 0)).getUTCDate();
+      return {days:total-first.getUTCDate()+1,total};
+    },
     maturity(value, years) {
       const start = parse(value);
       return Number.isFinite(start) && supportedTerms.includes(years) ? iso(maturityDate(new Date(start), years)) : "";

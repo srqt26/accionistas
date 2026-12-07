@@ -59,7 +59,7 @@
       <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
         <button type="button" onclick="showTab('adm')" id="b-adm" class="px-3.5 py-2 rounded-lg font-semibold bg-red-600 text-white transition">Dashboard Admin</button>
         <button type="button" onclick="showTab('inv')" id="b-inv" class="px-3.5 py-2 rounded-lg font-semibold bg-white/10 hover:bg-white/20 text-white transition">Portal Accionista</button>
-        <button type="button" onclick="showTab('kyc')" id="b-kyc" class="px-3.5 py-2 rounded-lg font-semibold bg-white/10 hover:bg-white/20 text-white transition">Suscribir (KYC)</button>
+        <button type="button" onclick="showTab('kyc')" id="b-kyc" class="px-3.5 py-2 rounded-lg font-semibold bg-white/10 hover:bg-white/20 text-white transition">Solicitar incorporación</button>
       </nav>
     </div>
   </header>
@@ -140,7 +140,7 @@
 
       <div id="adm-pending" class="space-y-2"></div>
       <div class="card p-4 space-y-3 no-print">
-        <h3 class="font-extrabold tnavy">Solicitudes recibidas en línea</h3>
+        <h3 class="font-extrabold tnavy">Solicitudes de incorporación</h3>
         <p id="public-kyc-status" class="text-sm text-slate-600" role="status"></p>
         <div id="public-kyc-list" class="space-y-2"></div>
       </div>
@@ -157,7 +157,7 @@
                 <th class="px-4 py-3">Accionista / Vigencia</th>
                 <th class="px-4 py-3">Banco / Cuenta</th>
                 <th class="px-4 py-3 text-right">Acciones</th>
-                <th class="px-4 py-3 text-right">Próximo abono</th>
+                <th class="px-4 py-3 text-right">Próximo abono neto</th>
                 <th class="px-4 py-3 text-center">Abonos por trimestre</th>
                 <th class="px-4 py-3 text-right">Acciones</th>
               </tr>
@@ -195,11 +195,11 @@
     </section>
 
     <section id="tab-kyc" class="hidden card p-6 sm:p-8 max-w-2xl mx-auto no-print">
-      <h2 class="text-2xl font-extrabold tnavy mb-1">Suscripción KYC — Ronda 1</h2>
+      <h2 class="text-2xl font-extrabold tnavy mb-1">Solicitud de incorporación — Ronda 1</h2>
       <p class="text-xs text-slate-500 mb-4">$1,000 USD por acción • 1.5% mensual · Primer mes prorrateado · Plazos de 3, 4 y 5 años</p>
       <form id="kyc-form" novalidate autocomplete="off" onsubmit="addKyc(event)" class="space-y-4 text-sm">
         <div class="space-y-2">
-          <h3 id="kyc-form-title" class="text-lg font-extrabold tnavy">Requisitos de suscripción</h3>
+          <h3 id="kyc-form-title" class="text-lg font-extrabold tnavy">Datos de la solicitud</h3>
           <p class="text-xs text-slate-600">Completa los datos del titular, del beneficiario y de la inversión. Administración revisará la ficha.</p>
         </div>
         <p id="kyc-progress" class="text-sm font-semibold" aria-live="polite"></p>
@@ -300,7 +300,7 @@
   </main>
   <dialog id="kyc-archive" class="rounded-xl p-5 w-[min(90vw,36rem)] max-h-[85vh]" aria-labelledby="kyc-archive-title">
     <form method="dialog" class="flex justify-between gap-4 mb-3">
-      <h2 id="kyc-archive-title" class="text-lg font-bold tnavy">Expediente KYC</h2>
+      <h2 id="kyc-archive-title" class="text-lg font-bold tnavy">Expediente del accionista</h2>
       <button class="px-3 py-1 rounded-lg border font-semibold">Cerrar</button>
     </form>
     <dl id="kyc-archive-details" class="grid grid-cols-[1fr_1fr] gap-2 text-sm break-words" aria-live="polite"></dl>
@@ -526,7 +526,7 @@
       document.getElementById("kyc-form").reset();
       kyc.load();
       document.getElementById("k-sub").value=hoy();
-      document.getElementById("kyc-form-title").textContent="Requisitos de suscripción";
+      document.getElementById("kyc-form-title").textContent="Datos de la solicitud";
       document.getElementById("kyc-save").textContent=hasAdminAccess() ? "Registrar solicitud" : "Enviar solicitud";
       document.getElementById("kyc-status").textContent="";
       updKyc();
@@ -650,7 +650,7 @@
     }
 
     async function rejectK(i){if(!hasAdminAccess()||saving)return;db.pending.splice(i,1);await save();renderAll();}
-    async function editS(id){if(!hasAdminAccess()||saving)return;const s=db.shareholders.find(x=>x.id===id);if(!s)return;const n=prompt("Nombre:",s.name);if(n===null)return;const sh=+(prompt("Acciones:",s.shares)||s.shares),tm=+(prompt("Plazo (2, 3 o 5):",s.term||3)||s.term||3),sb=prompt("Inicio (AAAA-MM-DD):",s.sub||hoy())||s.sub,bk=prompt("Banco:",s.bank)||s.bank,ac=prompt("Cuenta:",s.account)||s.account;s.name=n.trim()||s.name;s.shares=sh;s.term=newTerms.includes(tm) || (tm===2 && Number(s.term)===2) ? tm : (Number(s.term)||3);s.sub=sb;s.bank=bk;s.account=ac;await save();renderAll();}
+    async function editS(id){if(!hasAdminAccess()||saving)return;const s=db.shareholders.find(x=>x.id===id);if(!s)return;const n=prompt("Nombre:",s.name);if(n===null)return;const sh=+(prompt("Acciones:",s.shares)||s.shares),tm=+(prompt("Plazo (3, 4 o 5 años):",s.term||3)||s.term||3),sb=prompt("Inicio (AAAA-MM-DD):",s.sub||hoy())||s.sub,bk=prompt("Banco:",s.bank)||s.bank,ac=prompt("Cuenta:",s.account)||s.account;s.name=n.trim()||s.name;s.shares=sh;s.term=newTerms.includes(tm) || (tm===2 && Number(s.term)===2) ? tm : (Number(s.term)||3);s.sub=sb;s.bank=bk;s.account=ac;await save();renderAll();}
     async function delS(id){if(!hasAdminAccess()||saving)return;if(!confirm("¿Eliminar "+id+"?"))return;db.shareholders=db.shareholders.filter(x=>x.id!==id);await save();renderAll();}
     async function payT(id, periodId) {
       if (!hasAdminAccess() || saving) return;
@@ -669,7 +669,10 @@
       const today=hoy();
       const windowText=sv(period.from)+" al "+sv(period.to);
       if (today<period.from) { alert("El abono está programado del "+windowText+"."); return; }
-      const paidOn=prompt("Fecha de abono (AAAA-MM-DD). Ventana: "+windowText,today);
+      const {grossCents,withheldCents,netCents}=period;
+      const money=calendarioPagos.amount;
+      const amounts="Bruto "+money(grossCents)+" | ISR "+calendarioPagos.isrRate+"% "+money(withheldCents)+" | Neto "+money(netCents);
+      const paidOn=prompt("Fecha de abono (AAAA-MM-DD). Ventana: "+windowText+"\n"+amounts,today);
       if (paidOn===null) return;
       if (!calendarioPagos.validDate(paidOn) || paidOn<period.from || paidOn>today) {
         alert("Indica una fecha válida desde el inicio de la ventana y hasta hoy.");
@@ -682,11 +685,14 @@
       investor.t ||= {};
       investor.pagos ||= {};
       investor.t[period.id]=true;
-      investor.pagos[period.id]={date:paidOn,ref:reference,cents:period.cents,cut:period.cut};
+      const firstPeriod=calendarioPagos.schedule(Number(investor.shares),investor.sub,Number(investor.term)||3)[0];
+      investor.pagos[period.id]={date:paidOn,ref:reference,cents:grossCents,withheldCents,netCents,
+        isrRate:calendarioPagos.isrRate,cut:period.cut,shares:Number(investor.shares),
+        firstMonth:period.id===firstPeriod?.id ? calendarioPagos.firstMonth(investor.sub) : null};
       const whatsapp=investor.kycVersion===2 ? investor.whatsapp : investor.phone;
       if (await save() && whatsapp && confirm("Pago guardado. ¿Enviar por WhatsApp?")) {
         const message="Estimado/a "+investor.name+", Prestaditos El Salvador, S.A. de C.V. confirma el abono de "
-          +period.id+" por "+calendarioPagos.amount(period.cents)+" USD el "+sv(paidOn)+". Ref: "+reference+".";
+          +period.id+" por "+money(netCents)+" USD netos el "+sv(paidOn)+". "+amounts+". Ref: "+reference+".";
         window.open("https://wa.me/"+whatsapp.replace(/[^0-9]/g,"")+"?text="+encodeURIComponent(message),"_blank","noopener");
       }
       renderAll();
@@ -697,7 +703,7 @@
       const today=hoy();
       const selected=periods.find(period=>!period.paid && period.from<=today) || periods.find(period=>!period.paid) || periods.at(-1);
       const options=periods.map(period=>'<option value="'+period.id+'" '+(period===selected?"selected":"")+'>'
-        +period.id+" · "+calendarioPagos.amount(period.recordedCents)+(period.paid?" · Pagado":"")+"</option>").join("");
+        +period.id+" · "+calendarioPagos.amount(period.netCents)+(period.paid?" · Pagado":"")+"</option>").join("");
       return '<select aria-label="Trimestre de abono" class="rounded border p-1">'+options+'</select>'
         +`<button type="button" onclick="payT('${id}',this.previousElementSibling.value)" class="ml-1 px-2 py-1 rounded border font-bold">Gestionar abono</button>`;
     }
@@ -723,8 +729,8 @@
         const next=periods.find(period=>!period.paid);
         const c=s.shares*1000,y=s.term||3,fn=addY(s.sub,y);
         const btns=paymentControl(s,id,periods);
-        const tr=next ? calendarioPagos.amount(next.cents) : "—";
-        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-mono font-bold tred text-xs">${/^INV-R\d+-\d+$/.test(s.id)?s.id:""}</td><td class="px-4 py-3"><div class="font-bold tnavy">${esc(s.name)}</div><div class="text-[11px] text-slate-500">Plazo: <b>${y} años</b> • ${sv(s.sub)} al ${sv(fn)}</div></td><td class="px-4 py-3 text-xs"><div class="font-semibold">${esc(s.bank)}</div><div class="font-mono text-slate-400">${esc(s.account)}</div></td><td class="px-4 py-3 text-right font-bold">${s.shares} <span class="text-xs font-normal text-slate-500">($${c.toLocaleString()})</span></td><td class="px-4 py-3 text-right font-bold text-emerald-700">${tr}</td><td class="px-4 py-3 text-center space-x-1 whitespace-nowrap">${btns}</td><td class="px-4 py-3 text-right space-x-2 whitespace-nowrap"><button type="button" onclick="editS('${/^INV-R\d+-\d+$/.test(s.id)?s.id:""}')" class="text-xs font-bold text-slate-600">Editar</button><button type="button" onclick="delS('${/^INV-R\d+-\d+$/.test(s.id)?s.id:""}')" class="text-xs font-bold text-red-600">Borrar</button>${/^[A-Za-z0-9]{20}$/.test(s.kycArchiveId) ? `<button type="button" onclick="viewKycArchive('${s.kycArchiveId}')" class="text-xs underline font-bold tnavy">Ficha KYC</button>` : ""}<button type="button" onclick="showTab('inv');renderInv('${/^INV-R\d+-\d+$/.test(s.id)?s.id:""}')" class="text-xs underline font-bold tnavy">Portal</button></td></tr>`;}).join("");
+        const tr=next ? calendarioPagos.amount(next.netCents) : "—";
+        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-mono font-bold tred text-xs">${/^INV-R\d+-\d+$/.test(s.id)?s.id:""}</td><td class="px-4 py-3"><div class="font-bold tnavy">${esc(s.name)}</div><div class="text-[11px] text-slate-500">Plazo: <b>${y} años</b> • ${sv(s.sub)} al ${sv(fn)}</div></td><td class="px-4 py-3 text-xs"><div class="font-semibold">${esc(s.bank)}</div><div class="font-mono text-slate-400">${esc(s.account)}</div></td><td class="px-4 py-3 text-right font-bold">${s.shares} <span class="text-xs font-normal text-slate-500">($${c.toLocaleString()})</span></td><td class="px-4 py-3 text-right font-bold text-emerald-700">${tr}</td><td class="px-4 py-3 text-center space-x-1 whitespace-nowrap">${btns}</td><td class="px-4 py-3 text-right space-x-2 whitespace-nowrap"><button type="button" onclick="editS('${/^INV-R\d+-\d+$/.test(s.id)?s.id:""}')" class="text-xs font-bold text-slate-600">Editar</button><button type="button" onclick="delS('${/^INV-R\d+-\d+$/.test(s.id)?s.id:""}')" class="text-xs font-bold text-red-600">Borrar</button>${/^[A-Za-z0-9]{20}$/.test(s.kycArchiveId) ? `<button type="button" onclick="viewKycArchive('${s.kycArchiveId}')" class="text-xs underline font-bold tnavy">Ver expediente</button>` : ""}<button type="button" onclick="showTab('inv');renderInv('${/^INV-R\d+-\d+$/.test(s.id)?s.id:""}')" class="text-xs underline font-bold tnavy">Portal</button></td></tr>`;}).join("");
     }
     function findInvestor(folio) {
       if (!hasAdminAccess()) return activeInvestor?.id === folio ? activeInvestor : null;
@@ -825,12 +831,7 @@
 
       setT("inv-title",s.name||s.id);
       setT("inv-sub",`Folio: ${s.id} • Plazo: ${y} años (${fmtD(sub)} al ${fmtD(fn)}) • ${s.bank||"—"} (${s.account||"—"})`);
-      const periods=calendarioPagos.ledger(s);
-      const body=periods.map(period=>{
-        const state=period.paid ? (period.historical ? "Pagado (registro anterior)" : "Pagado") : "Programado";
-        return `<tr><td class="p-3 font-bold">${period.id}</td><td class="p-3">${sv(period.cut)}</td><td class="p-3">${sv(period.from)} al ${sv(period.to)}</td><td class="p-3 font-bold text-emerald-700">${calendarioPagos.amount(period.recordedCents)}</td><td class="p-3">${esc(period.payment?.date ? sv(period.payment.date) : '—')}</td><td class="p-3 font-mono">${esc(period.payment?.ref || '—')}</td><td class="p-3 text-right font-bold">${state}</td></tr>`;
-      }).join("");
-      setH("inv-ledger", `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="p-3">Trimestre</th><th class="p-3">Corte</th><th class="p-3">Ventana de abono</th><th class="p-3">Monto (USD)</th><th class="p-3">Fecha de abono</th><th class="p-3">Referencia</th><th class="p-3 text-right">Estado</th></tr></thead><tbody class="divide-y">${body || '<tr><td colspan="7" class="p-3">Fecha efectiva o plazo sin configurar.</td></tr>'}</tbody></table></div>`);
+      renderInvestorPayments(s);
       setT("c-folio",s.id);
       setH("c-text",`La sociedad <b>Prestaditos El Salvador, S.A. de C.V.</b> certifica que <b>${esc(s.name||"")}</b> (${esc(s.doc||"")}) posee <b>${shares} acciones nominativas</b> de <b>Ronda 1</b> ($1,000.00 USD c/u), rendimiento del <b>1.5% mensual</b>, con el primer mes prorrateado por días calendario desde el inicio efectivo. El abono se realiza del día 1 al 10 calendario del mes siguiente al corte trimestral en <b>${esc(s.bank||"")} (${esc(s.account||"")})</b>.<br><span class="block mt-2 text-xs text-slate-600">Plazo: <b>${y} años</b> • Inicio: <b>${esc(fmtD(sub))}</b> • Vencimiento: <b>${esc(fmtD(fn))}</b>.</span>`);
       try{
@@ -841,6 +842,86 @@
         }
       }catch(_){}
     }
+
+    function renderInvestorPayments(investor) {
+      const ledger=document.getElementById("inv-ledger");
+      const periods=calendarioPagos.ledger(investor);
+      if (!periods.length) {
+        ledger.textContent="Fecha efectiva o plazo sin configurar.";
+        return;
+      }
+      const money=calendarioPagos.amount;
+      const status=period=>period.paid ? (period.withheldCents===null ? "Pagado (registro anterior)" : "Pagado") : "Programado";
+      const withholding=period=>period.withheldCents===null ? "—" : "−"+money(period.withheldCents);
+      const label=id=>id.split("-").reverse().join(" ");
+      const next=periods.find(period=>!period.paid);
+      const selected=next || periods.at(-1);
+      const startingDays=calendarioPagos.firstMonth(investor.sub);
+      const options=periods.map(period=>`<option value="${period.id}" ${period===selected?"selected":""}>${label(period.id)} · ${status(period)}</option>`).join("");
+      const body=periods.map(period=>`
+        <tr>
+          <td class="p-3 font-bold">${label(period.id)}</td><td class="p-3">${sv(period.cut)}</td>
+          <td class="p-3">${money(period.grossCents)}</td><td class="p-3">${withholding(period)}</td>
+          <td class="p-3 font-bold text-emerald-700">${money(period.netCents)}</td>
+          <td class="p-3">${esc(period.payment?.date ? sv(period.payment.date) : "—")}</td>
+          <td class="p-3 font-mono">${esc(period.payment?.ref || "—")}</td>
+          <td class="p-3 text-right font-bold">${status(period)}</td>
+        </tr>`).join("");
+      ledger.innerHTML=`
+        <section class="p-5 sm:p-6 border-b" aria-labelledby="inv-payments-title">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="inv-payments-title" class="text-lg font-extrabold tnavy">Abonos trimestrales</h2>
+            <label class="text-xs font-semibold">Trimestre
+              <select id="inv-payment-quarter" class="ml-1 rounded-lg border p-2">${options}</select>
+            </label>
+          </div>
+          <div id="inv-payment-detail" class="mt-4" aria-live="polite"></div>
+        </section>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <caption class="text-left p-3 font-bold">Historial de abonos (USD)</caption>
+            <thead class="bg-slate-50 border-b"><tr>
+              <th scope="col" class="p-3">Trimestre</th><th scope="col" class="p-3">Corte</th>
+              <th scope="col" class="p-3">Bruto</th><th scope="col" class="p-3">ISR retenido</th>
+              <th scope="col" class="p-3">Neto</th><th scope="col" class="p-3">Fecha de abono</th>
+              <th scope="col" class="p-3">Referencia</th><th scope="col" class="p-3 text-right">Estado</th>
+            </tr></thead>
+            <tbody class="divide-y">${body}</tbody>
+          </table>
+        </div>`;
+      const select=ledger.querySelector("#inv-payment-quarter");
+      const detail=ledger.querySelector("#inv-payment-detail");
+      function showDetails() {
+        const period=periods.find(item=>item.id===select.value);
+        const snapshot=period.payment?.firstMonth;
+        const days=period.paid ? snapshot : (period===periods[0] ? startingDays : null);
+        const shares=period.paid ? period.payment?.shares : Number(investor.shares);
+        const prorated=days?.days<days?.total;
+        const introductory=period===next ? "Próximo abono · " : "";
+        const rate=period.paid ? period.payment?.isrRate : calendarioPagos.isrRate;
+        const netLabel=period.paid ? (period.withheldCents===null ? "Importe registrado" : "Neto abonado") : "Neto a abonar";
+        detail.innerHTML=`
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div><p class="font-bold tnavy">${introductory}${label(period.id)}</p>
+              <p class="mt-1 text-3xl font-extrabold tnavy">${money(period.netCents)} <span class="text-base">USD</span></p>
+              <p class="text-sm text-slate-600">${netLabel}</p>
+            </div>
+            <span class="rounded-full px-3 py-1 text-xs font-bold ${period.paid?"bg-emerald-100 text-emerald-800":"bg-amber-100 text-amber-900"}">${status(period)}</span>
+          </div>
+          <p class="mt-3 text-sm text-slate-700">Corte al <b>${sv(period.cut)}</b> · Ventana de abono del <b>${sv(period.from)}</b> al <b>${sv(period.to)}</b></p>
+          ${period.payment ? `<p class="mt-1 text-sm text-slate-700">Fecha de abono <b>${esc(sv(period.payment.date))}</b> · Referencia <b>${esc(period.payment.ref || "—")}</b></p>` : ""}
+          <dl class="mt-4 divide-y rounded-xl border bg-slate-50 px-3 text-sm">
+            <div class="flex justify-between gap-2 py-2"><dt>Rendimiento bruto${prorated?" prorrateado":""}</dt><dd>${money(period.grossCents)}</dd></div>
+            <div class="flex justify-between gap-2 py-2"><dt>Retención de ISR${rate ? " ("+esc(rate)+" %)" : ""}</dt><dd>${withholding(period)}</dd></div>
+            <div class="flex justify-between gap-2 py-2 font-bold"><dt>${netLabel}</dt><dd>${money(period.netCents)}</dd></div>
+          </dl>
+          ${prorated ? `<p class="mt-2 text-xs text-slate-600">Prorrateo del primer mes sobre ${esc(shares)} ${shares===1?"acción":"acciones"} durante ${esc(days.days)} de ${esc(days.total)} días.</p>` : ""}
+          ${period.withheldCents===null ? '<p class="mt-2 text-xs text-slate-600">Este abono se registró sin desglose de retención.</p>' : ""}`;
+      }
+      select.addEventListener("change",showDetails);
+      showDetails();
+    }
+
     async function renderInv(id) {
       const investor = findInvestor(id);
       if (investor) return openInv(investor);
@@ -1010,14 +1091,14 @@
       </div>
       <div class="portal-home-apply">
         <img id="portal-home-logo" alt="Prestaditos" class="portal-home-logo" width="70" height="62">
-        <h2>Solicita tu suscripción</h2>
+        <h2>Incorporación de accionistas</h2>
         <p>Consulta los requisitos y envía tu ficha sin crear una cuenta.</p>
         <ol class="portal-home-steps">
           <li>Revisa los requisitos y simula tu participación.</li>
-          <li>Completa y envía la ficha de suscripción.</li>
+          <li>Completa y envía la solicitud de incorporación.</li>
           <li>Administración revisa y decide si aprueba la solicitud.</li>
         </ol>
-        <button type="button" id="hero-btn-kyc" class="portal-home-button portal-home-secondary">Ver requisitos y ficha <span aria-hidden="true">→</span></button>
+        <button type="button" id="hero-btn-kyc" class="portal-home-button portal-home-secondary">Solicitar incorporación <span aria-hidden="true">→</span></button>
       </div>
     </div>`;
   home.querySelector("#portal-home-logo").src=logoSrc;
@@ -1867,12 +1948,12 @@ function refreshGlass(){ try {
             <div class="mt-1 text-xs text-slate-500">${shares} acciones de 500 (${participationPct}% Ronda 1)</div>
           </div>
           <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Primer abono proyectado</div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Primer corte bruto proyectado</div>
             <div class="mt-2 text-2xl font-extrabold text-[#D91E26]">${first ? calendarioPagos.amount(first.cents) : "—"}</div>
             <div class="mt-1 text-xs text-slate-500">${first ? "Del "+sv(first.from)+" al "+sv(first.to) : "Fecha efectiva pendiente"}</div>
           </div>
           <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rendimiento proyectado</div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rendimiento bruto proyectado</div>
             <div class="mt-2 text-2xl font-extrabold text-[#0A1445]">${fmtUSD(totalHorizonYield)}</div>
             <div class="mt-1 text-xs text-slate-500">Total estimado durante el plazo</div>
           </div>
