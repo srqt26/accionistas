@@ -1101,8 +1101,51 @@
 })();
 </script>
 <!-- EQUAL_HEIGHT_END -->
+<!-- PORTAL_ENH_START -->
+<script>
+(function(){
+  const origRenderInv = window.renderInv;
+  if (typeof origRenderInv !== "function") return;
+  const fM = n => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const svD = d => { if (!d) return "—"; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : d; };
+  const addYd = (d, y) => { if (!d) return ""; const p = String(d).split("-"); return p.length === 3 ? `${+p[0] + (+y || 3)}-${p[1]}-${p[2]}` : d; };
+
+  window.renderInv = async function(id) {
+    await origRenderInv(id);
+    if (typeof db === "undefined" || !Array.isArray(db.shareholders)) return;
+    const s = db.shareholders.find(x => x.id === id);
+    if (!s) return;
+    const sh = +s.shares || 0;
+    const cap = sh * 1000;
+    const qtr = cap * 0.045;
+    const y = s.term || 3;
+    const fin = addYd(s.sub, y);
+    const paidCount = ["T1","T2","T3","T4"].filter(k => !!(s.t?.[k] || s.pagos?.[k])).length;
+
+    const ledger = document.getElementById("inv-ledger");
+    if (ledger) {
+      const topBar = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 border-b text-xs">
+          <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-400 uppercase">Capital Suscrito</div><div class="text-base font-extrabold text-[#0A1445] mt-0.5">${fM(cap)}</div><div class="text-[10px] text-slate-500">${sh} acciones ($1,000 c/u)</div></div>
+          <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-400 uppercase">Rendimiento Mensual</div><div class="text-base font-extrabold text-[#0A1445] mt-0.5">${fM(cap * 0.015)}</div><div class="text-[10px] text-slate-500">1.5% mensual devengado</div></div>
+          <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-emerald-700 uppercase">Trimestre (4.5%)</div><div class="text-base font-extrabold text-emerald-700 mt-0.5">${fM(qtr)}</div><div class="text-[10px] text-slate-500">${paidCount} de 4 abonados</div></div>
+          <div class="bg-[#0A1445] text-white p-3 rounded-xl"><div class="text-[10px] font-bold text-red-300 uppercase">Plazo y Vigencia</div><div class="text-sm font-extrabold mt-0.5">${y} Años (${y*4} trim.)</div><div class="text-[10px] text-slate-300">${svD(s.sub)} – ${svD(fin)}</div></div>
+        </div>`;
+      if (!ledger.dataset.enhDone) {
+        ledger.insertAdjacentHTML("afterbegin", topBar);
+        ledger.dataset.enhDone = "1";
+      } else {
+        const firstGrid = ledger.querySelector(".grid");
+        if (firstGrid) firstGrid.outerHTML = topBar;
+      }
+    }
+  };
+})();
+</script>
+<!-- PORTAL_ENH_END -->
 </body>
 </html>
+
 
 
 
