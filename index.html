@@ -1164,24 +1164,25 @@
 <!-- HOME_LOGO_ONLY_START -->
 <script>
 (function(){
-  function mountLeftPng(){
+  function mountOnlyPng(){
     const home=document.getElementById("tab-home");
     if(!home)return;
     home.className="rounded-3xl bg-white border border-slate-200 shadow-sm min-h-[70vh] w-full overflow-hidden flex items-center justify-start p-4 sm:p-8";
     if(!home.classList.contains("hidden")){
       ["tab-adm","tab-inv","tab-kyc"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add("hidden");});
     }
-    home.innerHTML=`<div class="w-[70vw] max-w-[920px] h-[70vh] max-h-[680px] flex items-center justify-start overflow-hidden"><img src="./Only.png" alt="PRESTADITO$" class="w-full h-full object-contain object-left select-none pointer-events-none" /></div>`;
+    home.innerHTML=`<div class="w-[70vw] max-w-[920px] h-[70vh] max-h-[680px] flex items-center justify-start overflow-hidden"><img src="./Only.png?v=2" alt="PRESTADITO$" class="w-full h-full object-contain object-left select-none pointer-events-none" /></div>`;
   }
   window.refreshGlass=function(){};
-  mountLeftPng();
-  setTimeout(mountLeftPng,150);
-  document.addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#b-home"))setTimeout(mountLeftPng,60);},true);
+  mountOnlyPng();
+  setTimeout(mountOnlyPng,150);
+  document.addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#b-home"))setTimeout(mountOnlyPng,60);},true);
 })();
 </script>
 <!-- HOME_LOGO_ONLY_END -->
 </body>
 </html>
+
 
 
 
