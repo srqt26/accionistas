@@ -1731,8 +1731,32 @@
 (function(){
   let busy=false;
   let aObs=null;
+  let forceAdminLock=false;
 
-  function lockAdminState(){
+  function findLoginContainer(adm){
+    const inp=adm.querySelector('input[type="password"],input[placeholder*="PIN" i],input[placeholder*="contrase" i],input[placeholder*="clave" i]');
+    if(!inp)return null;
+    inp.value="";
+    return inp.closest("div.rounded-2xl,div.rounded-3xl,form,section") || inp.parentElement;
+  }
+
+  function applyAdminLockIfNeeded(){
+    const adm=document.getElementById("tab-adm");
+    if(!adm || !forceAdminLock)return;
+    const box=findLoginContainer(adm);
+    if(!box)return;
+    box.classList.remove("hidden");
+    box.style.display="";
+    [...adm.children].forEach(ch=>{
+      if(ch!==box && !ch.contains(box) && ch.id!=="adm-exit-btn" && ch.tagName!=="SCRIPT" && ch.tagName!=="STYLE"){
+        ch.classList.add("hidden");
+        ch.style.display="none";
+      }
+    });
+  }
+
+  function exitAdminView(){
+    forceAdminLock=true;
     try{
       window.adminAuthenticated=false;
       window.isAdminLoggedIn=false;
@@ -1747,29 +1771,7 @@
         });
       });
     }catch(_){}
-
-    const adm=document.getElementById("tab-adm");
-    if(!adm)return;
-
-    const loginInput=adm.querySelector('input[type="password"],input[placeholder*="PIN" i],input[placeholder*="contrase" i],input[placeholder*="clave" i]');
-    if(loginInput){
-      loginInput.value="";
-      const loginBox=loginInput.closest("div.rounded-2xl,div.rounded-3xl,form,section") || loginInput.parentElement;
-      if(loginBox){
-        loginBox.classList.remove("hidden");
-        loginBox.style.display="";
-      }
-      [...adm.children].forEach(ch=>{
-        if(ch!==loginBox && !ch.contains(loginBox) && ch.tagName!=="SCRIPT" && ch.tagName!=="STYLE"){
-          ch.classList.add("hidden");
-          ch.style.display="none";
-        }
-      });
-    }
-  }
-
-  function exitAdminView(){
-    lockAdminState();
+    applyAdminLockIfNeeded();
     if(typeof window.showTab==="function"){
       window.showTab("home");
     }else{
@@ -1782,22 +1784,23 @@
     if(busy)return;
     const adm=document.getElementById("tab-adm");
     if(!adm)return;
-    const existing=document.getElementById("adm-exit-btn");
-    const loginInput=adm.querySelector('input[type="password"],input[placeholder*="PIN" i],input[placeholder*="contrase" i],input[placeholder*="clave" i]');
-    const isLocked=Boolean(loginInput && loginInput.offsetParent!==null);
-
-    if(isLocked){
-      if(existing)existing.style.display="none";
-      return;
-    }
-    if(existing){
-      existing.style.display="inline-flex";
-      return;
-    }
-
     busy=true;
     if(aObs)aObs.disconnect();
     try{
+      applyAdminLockIfNeeded();
+      const existing=document.getElementById("adm-exit-btn");
+      const loginInput=adm.querySelector('input[type="password"],input[placeholder*="PIN" i],input[placeholder*="contrase" i],input[placeholder*="clave" i]');
+      const isLocked=Boolean(forceAdminLock || (loginInput && loginInput.offsetParent!==null));
+
+      if(isLocked){
+        if(existing)existing.style.display="none";
+        return;
+      }
+      if(existing){
+        existing.style.display="inline-flex";
+        return;
+      }
+
       const btn=document.createElement("button");
       btn.id="adm-exit-btn";
       btn.type="button";
@@ -1829,6 +1832,25 @@
     }
   }
 
+  document.addEventListener("submit",function(e){
+    const adm=document.getElementById("tab-adm");
+    if(adm && e.target && adm.contains(e.target)){
+      forceAdminLock=false;
+      setTimeout(ensureAdminExitButton,160);
+    }
+  },true);
+
+  document.addEventListener("click",function(e){
+    const adm=document.getElementById("tab-adm");
+    const btn=e.target && e.target.closest && e.target.closest("button");
+    if(adm && btn && adm.contains(btn) && btn.id!=="adm-exit-btn"){
+      if(/entrar|ingresar|desbloquear|validar|acceder/i.test((btn.textContent||"").trim())){
+        forceAdminLock=false;
+      }
+    }
+    setTimeout(ensureAdminExitButton,160);
+  },true);
+
   ensureAdminExitButton();
   setTimeout(ensureAdminExitButton,200);
   const admEl=document.getElementById("tab-adm");
@@ -1836,12 +1858,12 @@
     aObs=new MutationObserver(ensureAdminExitButton);
     aObs.observe(admEl,{childList:true,subtree:true});
   }
-  document.addEventListener("click",()=>setTimeout(ensureAdminExitButton,160),true);
 })();
 </script>
 <!-- ADMIN_EXIT_BTN_END -->
 </body>
 </html>
+
 
 
 
