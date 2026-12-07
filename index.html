@@ -1649,8 +1649,59 @@
 })();
 </script>
 <!-- HOME_GREETING_END -->
+<!-- HEADER_TOP_FIX_START -->
+<script>
+(function(){
+  let busy=false;
+  let obs=null;
+
+  function placeInvestorHeaderAtTop(){
+    if(busy)return;
+    const inv=document.getElementById("tab-inv");
+    if(!inv)return;
+    busy=true;
+    if(obs)obs.disconnect();
+    try{
+      const printBtn=[...inv.querySelectorAll("button")].find(b=>/imprimir\s*certificado/i.test((b.textContent||"").trim()));
+      const headerCard=printBtn ? printBtn.closest("div.rounded-2xl, div.rounded-3xl, section, article") || printBtn.parentElement && printBtn.parentElement.parentElement : null;
+      const execDash=document.getElementById("inv-exec-dash");
+
+      if(headerCard && headerCard.parentElement){
+        const host=headerCard.parentElement;
+        if(host.firstElementChild!==headerCard){
+          host.prepend(headerCard);
+        }
+        if(execDash){
+          if(execDash.parentElement!==host){
+            headerCard.insertAdjacentElement("afterend",execDash);
+          }else if(headerCard.nextElementSibling!==execDash){
+            headerCard.insertAdjacentElement("afterend",execDash);
+          }
+        }
+      }
+    }finally{
+      busy=false;
+      if(obs && inv)obs.observe(inv,{childList:true,subtree:true});
+    }
+  }
+
+  placeInvestorHeaderAtTop();
+  setTimeout(placeInvestorHeaderAtTop,200);
+  const invEl=document.getElementById("tab-inv");
+  if(invEl){
+    obs=new MutationObserver(muts=>{
+      const outside=muts.some(m=>!(m.target && m.target.closest && m.target.closest("#inv-exec-dash")));
+      if(outside)placeInvestorHeaderAtTop();
+    });
+    obs.observe(invEl,{childList:true,subtree:true});
+  }
+  document.addEventListener("click",()=>setTimeout(placeInvestorHeaderAtTop,180),true);
+})();
+</script>
+<!-- HEADER_TOP_FIX_END -->
 </body>
 </html>
+
 
 
 
