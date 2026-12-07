@@ -1203,24 +1203,21 @@
 <!-- SIDE_BY_SIDE_LOCK_END -->
 <!-- FORCE_ROW_START -->
 <style>
-#kyc-split-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:stretch;width:100%;margin-top:16px}
-#kyc-left-col,#kyc-right-col{min-width:0;width:100%;height:100%;display:flex;flex-direction:column}
-#kyc-left-col>form,#kyc-right-col>#kyc-sim-box{flex:1 1 auto;height:100%;display:flex;flex-direction:column;justify-content:space-between}
-@media (min-width:1024px){#kyc-split-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#tab-kyc{max-width:80rem!important;width:100%!important}
+#kyc-split-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:24px!important;align-items:stretch!important;width:100%!important;margin-top:16px!important}
+@media (min-width:1024px){#kyc-split-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+#kyc-left-col,#kyc-right-col{min-width:0!important;width:100%!important;display:flex!important;flex-direction:column!important}
+#kyc-left-col>form,#kyc-right-col>#kyc-sim-box{flex:1 1 auto!important;height:100%!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important}
 </style>
 <script>
 (function(){
-  function placeSideBySide(){
+  function buildSideBySide(){
     const kyc=document.getElementById("tab-kyc");
     if(!kyc)return;
-    kyc.style.maxWidth="80rem";
-    kyc.style.width="100%";
+    const form=kyc.querySelector("form");
+    if(!form)return;
 
     let grid=document.getElementById("kyc-split-grid");
-    const form=kyc.querySelector("form");
-    const sim=document.getElementById("kyc-sim-box");
-    if(!form||!sim)return;
-
     if(!grid){
       grid=document.createElement("div");
       grid.id="kyc-split-grid";
@@ -1240,19 +1237,25 @@
       grid.appendChild(right);
     }
 
+    let sim=document.getElementById("kyc-sim-box");
+    if(!sim){
+      sim=document.createElement("div");
+      sim.id="kyc-sim-box";
+      sim.className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4";
+      sim.innerHTML=`<div class="border-b border-slate-100 pb-3"><span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-red-50 text-[#D91E26]">Simulador Ronda 1</span><h3 class="text-base font-extrabold text-[#0A1445] mt-1">Proyección de Inversión</h3></div><div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"><div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-600">¿Cuánto deseas invertir?</span><input id="s-num" type="number" min="1" max="500" value="10" class="w-20 px-2 py-1 rounded-lg bg-white border text-xs font-extrabold text-right" /></div><div class="flex items-baseline justify-between"><div id="s-cap" class="text-3xl font-extrabold text-[#0A1445]">$10,000</div><div id="s-info" class="text-xs font-bold text-[#D91E26]">10 acciones • $1,000 c/u</div></div><input id="s-rng" type="range" min="1" max="500" value="10" class="w-full accent-[#D91E26] cursor-pointer" /><div class="grid grid-cols-4 gap-2 text-xs font-bold"><button type="button" data-sh="5" class="s-pre py-1.5 rounded-xl bg-white border">$5k</button><button type="button" data-sh="10" class="s-pre py-1.5 rounded-xl bg-white border">$10k</button><button type="button" data-sh="25" class="s-pre py-1.5 rounded-xl bg-white border">$25k</button><button type="button" data-sh="50" class="s-pre py-1.5 rounded-xl bg-white border">$50k</button></div></div><div id="s-plans" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div><div class="p-3 rounded-xl bg-slate-50 border flex items-center justify-between text-xs"><span class="font-semibold text-slate-600">Mensual (1.5%)</span><span id="s-mon" class="font-extrabold text-[#0A1445]">+$150.00/mes</span></div><div id="s-vig" class="text-[11px] text-slate-600 bg-slate-50 p-3 rounded-xl border flex flex-wrap justify-between gap-2"></div><div class="flex gap-2.5"><button type="button" id="s-apply" class="flex-1 py-2.5 px-4 rounded-xl bg-[#D91E26] text-white font-extrabold text-xs sm:text-sm">Sincronizar con ficha →</button><button type="button" id="s-wa" class="py-2.5 px-4 rounded-xl bg-[#0A1445] text-white font-bold text-xs sm:text-sm">WhatsApp</button></div>`;
+    }
+
     if(form.parentNode!==left)left.appendChild(form);
     if(sim.parentNode!==right)right.appendChild(sim);
-    sim.className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4";
-    form.className="space-y-4 text-sm";
   }
 
-  placeSideBySide();
-  setTimeout(placeSideBySide,150);
-  setTimeout(placeSideBySide,500);
-  window.addEventListener("resize",placeSideBySide);
+  buildSideBySide();
+  setTimeout(buildSideBySide,150);
+  setTimeout(buildSideBySide,500);
+  window.addEventListener("resize",buildSideBySide);
   document.addEventListener("click",e=>{
     if(e.target&&e.target.closest&&e.target.closest("#b-kyc,#hero-btn-kyc")){
-      setTimeout(placeSideBySide,80);
+      setTimeout(buildSideBySide,80);
     }
   },true);
 })();
@@ -1260,6 +1263,7 @@
 <!-- FORCE_ROW_END -->
 </body>
 </html>
+
 
 
 
