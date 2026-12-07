@@ -2005,8 +2005,43 @@ function refreshGlass(){ try {
 })();
 </script>
 <!-- INV_DIRECT_ACCESS_END -->
+<!-- SEED_006_FALLBACK_START -->
+<script>
+(function(){
+  function ensure006(){
+    if(typeof db==="undefined" || !db)return;
+    if(!Array.isArray(db.shareholders))db.shareholders=[];
+    if(!db.shareholders.some(x=>String(x.id||"").toUpperCase()==="INV-R1-006")){
+      db.shareholders.push({
+        id:"INV-R1-006",
+        name:"Jose Sibrian",
+        doc:"00000000-0",
+        email:"soporte.srqt@gmail.com",
+        phone:"+50370000000",
+        bank:"Banco Agrícola",
+        account:"000-000000-0",
+        shares:10,
+        sub:"2026-12-01",
+        term:3,
+        t:{T1:false,T2:false,T3:false,T4:false},
+        pagos:{}
+      });
+      try{ localStorage.setItem("p_sv_dash1",JSON.stringify(db)); }catch(_){}
+      try{ if(typeof ref!=="undefined" && ref && typeof ref.set==="function")ref.set(db,{merge:true}); }catch(_){}
+      if(typeof window.renderAll==="function")try{ window.renderAll(); }catch(_){}
+    }
+  }
+  if(document.readyState==="loading"){
+    document.addEventListener("DOMContentLoaded",function(){ setTimeout(ensure006,600); });
+  }else{
+    setTimeout(ensure006,600);
+  }
+})();
+</script>
+<!-- SEED_006_FALLBACK_END -->
 </body>
 </html>
+
 
 
 
