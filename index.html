@@ -1164,11 +1164,11 @@
 <!-- HOME_LOGO_ONLY_START -->
 <script>
 (function(){
-  function cleanHomeHero(){
+  function renderCleanLogoHome(){
     const home=document.getElementById("tab-home");
     if(!home)return;
-    const logoSrc=document.getElementById("app-logo")?.src||"";
-    home.className="rounded-3xl bg-white border border-slate-200 shadow-sm p-6 sm:p-10 flex flex-col items-center justify-center text-center min-h-[420px]";
+    const imgSrc=document.getElementById("app-logo")?.src||"";
+    home.className="rounded-3xl bg-white border border-slate-200 shadow-sm min-h-[480px] w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center";
     if(!home.classList.contains("hidden")){
       ["tab-adm","tab-inv","tab-kyc"].forEach(id=>{
         const el=document.getElementById(id);
@@ -1176,27 +1176,22 @@
       });
     }
     home.innerHTML=`
-      <div class="flex flex-col items-center justify-center gap-6 max-w-2xl w-full">
-        <div class="w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-white p-4 flex items-center justify-center">
-          <img src="${logoSrc}" alt="Logo PRESTADITO$" class="w-full h-full object-contain" />
-        </div>
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <button type="button" id="home-go-kyc" class="px-6 py-2.5 rounded-full bg-[#D91E26] hover:bg-red-700 text-white text-sm font-extrabold transition shadow-sm">Suscribir acciones</button>
-          <button type="button" id="home-go-inv" class="px-6 py-2.5 rounded-full bg-[#0A1445] hover:opacity-95 text-white text-sm font-bold transition">Portal Accionista</button>
-          <button type="button" id="home-go-adm" class="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[#0A1445] text-sm font-extrabold border border-slate-200 transition">Dashboard Admin</button>
-        </div>
+      <div class="hidden lg:block lg:col-span-6 h-full bg-white"></div>
+      <div class="lg:col-span-6 h-full min-h-[420px] flex items-center justify-end pr-4 sm:pr-10 py-6 bg-white">
+        <img src="${imgSrc}" alt="PRESTADITO$" class="w-72 h-72 sm:w-96 sm:h-96 object-contain select-none pointer-events-none" />
       </div>`;
-    document.getElementById("home-go-kyc").onclick=()=>window.showTab&&window.showTab("kyc");
-    document.getElementById("home-go-inv").onclick=()=>window.showTab&&window.showTab("inv");
-    document.getElementById("home-go-adm").onclick=()=>window.showTab&&window.showTab("adm");
   }
-  cleanHomeHero();
-  setTimeout(cleanHomeHero,150);
+  renderCleanLogoHome();
+  setTimeout(renderCleanLogoHome,150);
+  document.addEventListener("click",e=>{
+    if(e.target&&e.target.closest&&e.target.closest("#b-home"))setTimeout(renderCleanLogoHome,60);
+  },true);
 })();
 </script>
 <!-- HOME_LOGO_ONLY_END -->
 </body>
 </html>
+
 
 
 
