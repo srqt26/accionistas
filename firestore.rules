@@ -14,23 +14,155 @@ service cloud.firestore {
       }
 
       match /solicitudes_kyc/{requestId} {
-        function validKyc() {
-          let data = request.resource.data;
-          let fields = ['name', 'doc', 'email', 'phone', 'shares', 'term', 'sub', 'bank', 'account', 'submittedAt'];
-          return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
-            && data.name is string && data.name.size() > 0 && data.name.size() <= 160
+        function validCommon(data) {
+          return text(data.name, 1, 160)
             && data.doc is string && data.doc.size() > 0 && data.doc.size() <= 40
             && data.email is string && data.email.size() <= 254 && data.email.matches('^[^@ ]+@[^@ ]+$')
             && data.phone is string && data.phone.size() <= 32
             && data.shares is int && data.shares >= 1 && data.shares <= 500
-            && data.term is int && data.term in [2, 3, 5]
+            && data.term is int && data.term in [3, 4, 5]
             && data.sub is string && data.sub.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
             && data.bank is string && data.bank.size() > 0 && data.bank.size() <= 80
             && data.account is string && data.account.size() > 0 && data.account.size() <= 48
             && data.submittedAt == request.time;
         }
+        function text(value, minimum, maximum) {
+          return value is string && value.size() >= minimum && value.size() <= maximum
+            && (minimum == 0 || value.matches('.*[^[:space:]].*'));
+        }
+
+        function email(value) {
+          return text(value, 1, 254) && value.matches('^[^@[:space:]]+@[^@[:space:]]+$');
+        }
+
+        function phone(value) {
+          return value is string && value.matches('^[+]?[0-9][0-9 ()-]{6,30}[0-9]$');
+        }
+
+        function isoDate(value) {
+          return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+        }
+
+        function calendarDate(value) {
+          let parts = value.split('-');
+          return timestamp.date(int(parts[0]), int(parts[1]), int(parts[2]));
+        }
+
+        function localToday() {
+          return (request.time - duration.value(6, 'h')).date();
+        }
+
+        function adult(birth, today) {
+          let years = today.year() - birth.year();
+          return years > 18 || (years == 18
+            && today.month() * 100 + today.day() >= birth.month() * 100 + birth.day());
+        }
+
+        function isDui(value) {
+          return value.matches('^[0-9]{8}-[0-9]$');
+        }
+
+        function personal(k) {
+          return k.identity in ['DUI (NIT homologado)', 'Pasaporte', 'Documento de residencia']
+            && k.nit.matches('^.{0,20}$')
+            && isoDate(k.birth)
+            && k.birthPlace.matches('^.{0,100}$')
+            && k.nationality.matches('^[^[:space:]].{0,79}$')
+            && k.civil in ['Soltero/a', 'Casado/a', 'Unión de hecho', 'Divorciado/a', 'Viudo/a', 'Otro']
+            && k.profession.matches('^[^[:space:]].{0,99}$')
+            && isoDate(k.expiry);
+        }
+
+        function contact(k) {
+          return (k.whatsapp == '' || phone(k.whatsapp))
+            && k.country.matches('^[^[:space:]].{0,79}$')
+            && k.department.matches('^[^[:space:]].{0,79}$')
+            && k.municipality.matches('^[^[:space:]].{0,79}$')
+            && k.district.matches('^[^[:space:]].{0,79}$')
+            && k.address.matches('^[^[:space:]].{0,239}$');
+        }
+
+        function economic(k) {
+          return k.employment in ['Empleado/a', 'Independiente', 'Empresario/a', 'Jubilado/a', 'Estudiante', 'Sin empleo', 'Otra']
+            && k.company.matches('^.{0,120}$')
+            && k.activity.matches('^[^[:space:]].{0,119}$')
+            && k.income in ['', 'Menos de $500', '$500 a $999', '$1,000 a $2,499', '$2,500 a $4,999', '$5,000 o más']
+            && k.funds.matches('^[^[:space:]].{0,159}$')
+            && k.taxCountry.matches('^.{0,80}$')
+            && k.pep in ['Sí', 'No'];
+        }
+
+        function beneficiary(k) {
+          return k.beneficiaryName.matches('^[^[:space:]].{0,159}$')
+            && k.relationship in ['Cónyuge', 'Compañero/a de vida', 'Hijo/a', 'Padre o madre', 'Hermano/a', 'Abuelo/a', 'Nieto/a', 'Otro parentesco']
+            && k.otherRelationship.matches('^.{0,80}$')
+            && k.beneficiaryIdentity in ['DUI (NIT homologado)', 'Pasaporte', 'Documento de residencia', 'Partida de nacimiento', 'Sin documento']
+            && k.beneficiaryDoc.matches('^.{0,40}$')
+            && isoDate(k.beneficiaryBirth)
+            && k.beneficiaryNationality.matches('^.{0,80}$')
+            && phone(k.beneficiaryPhone)
+            && (k.beneficiaryEmail == '' || email(k.beneficiaryEmail))
+            && k.beneficiaryAddress.matches('^[^[:space:]].{0,279}$');
+        }
+
+        function investment(k) {
+          return k.investorType in ['Nuevo inversionista', 'Accionista existente']
+            && k.method in ['Transferencia bancaria', 'Depósito bancario', 'Cheque', 'Otro']
+            && k.purpose.matches('^[^[:space:]].{0,159}$');
+        }
+
+        function declarations(k) {
+          return k.truthful == true
+            && k.consent == true
+            && k.lawfulFunds == true;
+        }
+
+        function validDetails(data) {
+          let k = data.kyc;
+          let today = localToday();
+          let beneficiaryBirth = calendarDate(k.beneficiaryBirth);
+          let keys = [
+            'identity', 'nit', 'birth', 'birthPlace', 'nationality', 'civil', 'profession', 'expiry',
+            'whatsapp', 'country', 'department', 'municipality', 'district', 'address',
+            'employment', 'company', 'activity', 'income', 'funds', 'taxCountry', 'pep',
+            'beneficiaryName', 'relationship', 'otherRelationship', 'beneficiaryIdentity', 'beneficiaryDoc', 'beneficiaryBirth', 'beneficiaryNationality', 'beneficiaryPhone', 'beneficiaryEmail', 'beneficiaryAddress',
+            'investorType', 'method', 'purpose',
+            'truthful', 'consent', 'lawfulFunds'
+          ];
+          return k is map && k.keys().hasAll(keys) && k.keys().hasOnly(keys)
+            && phone(data.phone) && text(data.doc, 1, 40) && email(data.email)
+            && calendarDate(data.sub) != null
+            && personal(k) && contact(k) && economic(k)
+            && beneficiary(k) && investment(k) && declarations(k)
+            && adult(calendarDate(k.birth), today)
+            && calendarDate(k.expiry) >= today && beneficiaryBirth <= today
+            && (k.identity != 'DUI (NIT homologado)' || (isDui(data.doc) && k.nit == ''))
+            && (k.employment in ['Empleado/a', 'Independiente', 'Empresario/a']
+              ? k.company.matches('^[^[:space:]].{0,119}$') : true)
+            && (k.relationship == 'Otro parentesco' ? k.otherRelationship.matches('^[^[:space:]].{0,79}$') : k.otherRelationship == '')
+            && (k.beneficiaryIdentity == 'Sin documento'
+              ? k.beneficiaryDoc == '' && !adult(beneficiaryBirth, today)
+              : k.beneficiaryDoc.matches('^[^[:space:]].{0,39}$'))
+            && (k.beneficiaryIdentity != 'DUI (NIT homologado)' || isDui(k.beneficiaryDoc));
+        }
+
+        function validKyc() {
+          let data = request.resource.data;
+          let base = ['name', 'doc', 'email', 'phone', 'shares', 'term', 'sub', 'bank', 'account', 'submittedAt'];
+          let versioned = base.concat(['kycVersion', 'kyc']);
+          // Allow the previous public form during the transition.
+          return data.keys().hasAll(base) && validCommon(data)
+            && (data.keys().hasOnly(base)
+              || (data.keys().hasAll(versioned) && data.keys().hasOnly(versioned)
+                && data.kycVersion is int && data.kycVersion == 2 && validDetails(data)));
+        }
+
         allow create: if validKyc();
         allow get, list, delete: if portalAdmin();
+      }
+
+      match /expedientes_kyc/{recordId} {
+        allow get, list, create: if portalAdmin();
       }
     }
   }
