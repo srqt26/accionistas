@@ -1699,8 +1699,36 @@
 })();
 </script>
 <!-- HEADER_TOP_FIX_END -->
+<!-- ADMIN_PORTAL_OPEN_FIX_START -->
+<script>
+(function(){
+  document.addEventListener("click",function(e){
+    const adm=document.getElementById("tab-adm");
+    if(!adm || !e.target || !adm.contains(e.target))return;
+    const ctrl=e.target.closest("button,a,[role='button'],tr[data-id],tr[data-folio],.btn-portal,.open-portal");
+    if(!ctrl)return;
+    const row=ctrl.closest("tr,[data-investor],[data-folio]") || ctrl;
+    const folioMatch=(row.innerText||"").match(/\bINV-R\d+-\d+\b/i);
+    if(folioMatch){
+      window.selectedFolio=folioMatch[0].toUpperCase();
+    }
+    const txt=(ctrl.innerText||ctrl.title||ctrl.getAttribute("aria-label")||"").trim();
+    const looksLikeOpenPortal=/portal|ver|abrir|expediente|ficha|accionista|inv-/i.test(txt) || Boolean(folioMatch);
+    if(looksLikeOpenPortal){
+      setTimeout(()=>{
+        const inv=document.getElementById("tab-inv");
+        if(inv && (inv.classList.contains("hidden") || getComputedStyle(inv).display==="none")){
+          if(typeof window.showTab==="function")window.showTab("inv");
+        }
+      },120);
+    }
+  },false);
+})();
+</script>
+<!-- ADMIN_PORTAL_OPEN_FIX_END -->
 </body>
 </html>
+
 
 
 
