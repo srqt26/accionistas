@@ -355,8 +355,80 @@
   }
 })();
 </script>
+<script>
+(function(){
+  const main = document.querySelector("main");
+  const nav = document.querySelector("header nav");
+  if (!main || document.getElementById("tab-home")) return;
+
+  const logoSrc = document.getElementById("app-logo")?.src || "";
+  const home = document.createElement("section");
+  home.id = "tab-home";
+  home.className = "rounded-3xl bg-[#070B14] text-white border border-white/10 shadow-2xl overflow-hidden p-6 sm:p-10 relative";
+  home.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-5 z-10">
+        <div class="inline-block text-[11px] font-extrabold tracking-[0.2em] uppercase text-red-400">Ronda 1 • Prestaditos El Salvador, S.A. de C.V.</div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold leading-[1.08] tracking-tight">
+          Elige tu plazo para hacer <span class="text-red-500">crecer tu capital.</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+          Participa en la Ronda 1 desde <b class="text-white">$1,000 USD</b> por acción a plazos de <b class="text-white">2, 3 o 5 años</b>, con rendimiento del <b class="text-white">1.5% mensual</b> (<b class="text-white">4.5% trimestral</b> en T1–T4) pagadero dentro de los <b class="text-white">primeros 10 días</b> posteriores al cierre de cada trimestre.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button type="button" id="hero-btn-kyc" class="px-6 py-3 rounded-full red text-white text-sm font-extrabold hover:bg-red-700 transition shadow-lg">Suscribir acciones →</button>
+          <button type="button" id="hero-btn-inv" class="px-6 py-3 rounded-full bg-white/10 border border-white/15 text-white text-sm font-bold hover:bg-white/15 transition">Portal Accionista</button>
+          <button type="button" id="hero-btn-adm" class="px-5 py-3 rounded-full bg-white text-[#0A1445] text-sm font-extrabold hover:bg-slate-100 transition">Dashboard Admin</button>
+        </div>
+      </div>
+      <div class="lg:col-span-5 flex items-center justify-center">
+        <div class="w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-white p-5 shadow-2xl flex items-center justify-center border-4 border-red-600/40">
+          <img src="${logoSrc}" alt="Logo PRESTADITO$" class="w-full h-full object-contain" />
+        </div>
+      </div>
+    </div>`;
+
+  main.insertBefore(home, main.firstChild);
+
+  const allTabs = () => ["tab-home", "tab-adm", "tab-inv", "tab-kyc"].map(id => document.getElementById(id)).filter(Boolean);
+  const goTab = (targetId) => {
+    allTabs().forEach(el => el.classList.toggle("hidden", el.id !== targetId));
+    if (targetId === "tab-adm" && typeof window.renderAll === "function") window.renderAll();
+  };
+
+  if (nav && !document.getElementById("b-home")) {
+    const bHome = document.createElement("button");
+    bHome.type = "button";
+    bHome.id = "b-home";
+    bHome.textContent = "Inicio";
+    bHome.className = "px-3.5 py-2 rounded-lg font-semibold bg-red-600 text-white transition";
+    bHome.onclick = () => goTab("tab-home");
+    nav.insertBefore(bHome, nav.firstChild);
+  }
+
+  const origShow = window.showTab;
+  window.showTab = function(t) {
+    if (typeof origShow === "function") origShow(t);
+    goTab("tab-" + t);
+    ["home", "adm", "inv", "kyc"].forEach(k => {
+      const btn = document.getElementById("b-" + k);
+      if (btn) btn.className = "px-3.5 py-2 rounded-lg font-semibold transition " + (k === t ? "bg-red-600 text-white" : "bg-white/10 hover:bg-white/20 text-white");
+    });
+  };
+
+  document.getElementById("hero-btn-kyc").onclick = () => window.showTab("kyc");
+  document.getElementById("hero-btn-inv").onclick = () => window.showTab("inv");
+  document.getElementById("hero-btn-adm").onclick = () => window.showTab("adm");
+
+  ["tab-adm", "tab-inv", "tab-kyc"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+})();
+</script>
 </body>
 </html>
+
 
 
 
