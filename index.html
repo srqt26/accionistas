@@ -1164,11 +1164,11 @@
 <!-- HOME_LOGO_ONLY_START -->
 <script>
 (function(){
-  function renderCleanLogoHome(){
+  function renderBigLogoHome(){
     const home=document.getElementById("tab-home");
     if(!home)return;
-    const imgSrc=document.getElementById("app-logo")?.src||"";
-    home.className="rounded-3xl bg-white border border-slate-200 shadow-sm min-h-[480px] w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center";
+    const fallback=document.getElementById("app-logo")?.src||"";
+    home.className="rounded-3xl bg-white border border-slate-200 shadow-sm min-h-[70vh] w-full overflow-hidden flex items-center justify-start p-4 sm:p-8";
     if(!home.classList.contains("hidden")){
       ["tab-adm","tab-inv","tab-kyc"].forEach(id=>{
         const el=document.getElementById(id);
@@ -1176,21 +1176,23 @@
       });
     }
     home.innerHTML=`
-      <div class="hidden lg:block lg:col-span-6 h-full bg-white"></div>
-      <div class="lg:col-span-6 h-full min-h-[420px] flex items-center justify-end pr-4 sm:pr-10 py-6 bg-white">
-        <img src="${imgSrc}" alt="PRESTADITO$" class="w-72 h-72 sm:w-96 sm:h-96 object-contain select-none pointer-events-none" />
+      <div class="w-[70vw] max-w-[920px] h-[70vh] max-h-[680px] flex items-center justify-start overflow-hidden">
+        <img id="home-only-img" src="./Only.jpg" alt="PRESTADITO$" class="w-full h-full object-contain object-left select-none pointer-events-none" />
       </div>`;
+    const img=document.getElementById("home-only-img");
+    if(img&&fallback){img.onerror=()=>{img.onerror=null;img.src=fallback;};}
   }
-  renderCleanLogoHome();
-  setTimeout(renderCleanLogoHome,150);
+  renderBigLogoHome();
+  setTimeout(renderBigLogoHome,150);
   document.addEventListener("click",e=>{
-    if(e.target&&e.target.closest&&e.target.closest("#b-home"))setTimeout(renderCleanLogoHome,60);
+    if(e.target&&e.target.closest&&e.target.closest("#b-home"))setTimeout(renderBigLogoHome,60);
   },true);
 })();
 </script>
 <!-- HOME_LOGO_ONLY_END -->
 </body>
 </html>
+
 
 
 
