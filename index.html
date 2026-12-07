@@ -1246,10 +1246,14 @@
   function fmtUSD(n){
     return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(Number(n)||0);
   }
-  function renderInvestorDashboard(){
+  function renderInvestorDashboardTop(){
     const inv=document.getElementById("tab-inv");
     if(!inv)return;
-    if(document.getElementById("inv-exec-dash"))return;
+    const existing=document.getElementById("inv-exec-dash");
+    if(existing){
+      if(inv.firstElementChild!==existing)inv.prepend(existing);
+      return;
+    }
 
     const shares=Number(window.currentInvestorShares || window.simShares || 5) || 5;
     const years=Number(window.currentInvestorYears || window.simYears || 2) || 2;
@@ -1269,7 +1273,7 @@
 
     const dash=document.createElement("div");
     dash.id="inv-exec-dash";
-    dash.className="mt-6 space-y-6 bg-white";
+    dash.className="mb-6 space-y-6 bg-white";
     dash.innerHTML=`
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
@@ -1355,19 +1359,20 @@
           </div>
         </div>
       </div>`;
-    inv.appendChild(dash);
+    inv.prepend(dash);
   }
 
-  renderInvestorDashboard();
-  setTimeout(renderInvestorDashboard,200);
+  renderInvestorDashboardTop();
+  setTimeout(renderInvestorDashboardTop,200);
   document.addEventListener("click",e=>{
-    if(e.target&&e.target.closest&&e.target.closest("#b-inv,[data-tab='inv']"))setTimeout(renderInvestorDashboard,80);
+    if(e.target&&e.target.closest&&e.target.closest("#b-inv,[data-tab='inv']"))setTimeout(renderInvestorDashboardTop,80);
   },true);
 })();
 </script>
 <!-- INV_DASH_END -->
 </body>
 </html>
+
 
 
 
