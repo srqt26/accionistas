@@ -1726,8 +1726,90 @@
 })();
 </script>
 <!-- ADMIN_PORTAL_OPEN_FIX_END -->
+<!-- ADMIN_EXIT_BTN_START -->
+<script>
+(function(){
+  let busy=false;
+  let aObs=null;
+
+  function exitAdminView(){
+    try{
+      window.adminAuthenticated=false;
+      window.isAdminLoggedIn=false;
+      window.selectedInvestor=null;
+      window.adminSelectedInvestor=null;
+      window.selectedFolio=null;
+    }catch(_){}
+    const adm=document.getElementById("tab-adm");
+    if(adm){
+      const loginBox=adm.querySelector("#adm-login,#admin-login,[data-admin-login]");
+      if(loginBox){
+        loginBox.classList.remove("hidden");
+        loginBox.style.display="";
+      }
+    }
+    if(typeof window.showTab==="function"){
+      window.showTab("home");
+    }else{
+      const homeBtn=document.getElementById("b-home") || document.querySelector("[data-tab='home']");
+      if(homeBtn)homeBtn.click();
+    }
+  }
+
+  function ensureAdminExitButton(){
+    if(busy)return;
+    const adm=document.getElementById("tab-adm");
+    if(!adm)return;
+    if(document.getElementById("adm-exit-btn"))return;
+
+    busy=true;
+    if(aObs)aObs.disconnect();
+    try{
+      const btn=document.createElement("button");
+      btn.id="adm-exit-btn";
+      btn.type="button";
+      btn.textContent="Salir";
+      btn.style.cssText="background:#FFFFFF;color:#0A1445;border:1px solid #CBD5E1;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;";
+      btn.addEventListener("click",function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        exitAdminView();
+      });
+
+      const heading=adm.querySelector("h1,h2,h3");
+      const headerBar=heading ? heading.parentElement : adm.firstElementChild;
+      if(headerBar && headerBar!==adm){
+        headerBar.style.display="flex";
+        headerBar.style.alignItems="center";
+        headerBar.style.justifyContent="space-between";
+        headerBar.style.gap="12px";
+        headerBar.appendChild(btn);
+      }else{
+        const topWrap=document.createElement("div");
+        topWrap.style.cssText="display:flex;justify-content:flex-end;margin-bottom:12px;";
+        topWrap.appendChild(btn);
+        adm.prepend(topWrap);
+      }
+    }finally{
+      busy=false;
+      if(aObs && adm)aObs.observe(adm,{childList:true,subtree:true});
+    }
+  }
+
+  ensureAdminExitButton();
+  setTimeout(ensureAdminExitButton,200);
+  const admEl=document.getElementById("tab-adm");
+  if(admEl){
+    aObs=new MutationObserver(ensureAdminExitButton);
+    aObs.observe(admEl,{childList:true,subtree:true});
+  }
+  document.addEventListener("click",()=>setTimeout(ensureAdminExitButton,160),true);
+})();
+</script>
+<!-- ADMIN_EXIT_BTN_END -->
 </body>
 </html>
+
 
 
 
